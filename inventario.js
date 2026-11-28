@@ -91,6 +91,9 @@
     for (const it of S.itens || []) { const l = S.loot?.get(it.id); if (l?.pm > 0 && !pm.has(it.item.toLowerCase())) pm.set(it.item.toLowerCase(), l.pm); }
     I.pm = pm;
     const linhas = I.lista.map((i) => { const p = i.so_market ? null : melhorPreco(i.item), m = i.preco_market || pm.get(i.item.toLowerCase()) || null; return { ...i, npc: p, valor: p ? p.preco * i.qtd : 0, mkt: m, manual: !!i.preco_market, valorMkt: m ? m * i.qtd : 0, un: Math.max(m || 0, p?.preco || 0) }; });
+    // filtro que ficou sem itens (categoria antiga, NPC que saiu da lista): volta para Tudo em vez de mostrar a lista vazia
+    if (I.cat && !linhas.some((i) => (catDe(i.item) || 'outros') === I.cat)) I.cat = '';
+    if (I.npc && !linhas.some((i) => !i.so_market && compradores(i.item).has(I.npc))) I.npc = '';
     const vis = linhas.filter((i) => (!q || i.item.toLowerCase().includes(q)) && (!I.cat || (catDe(i.item) || 'outros') === I.cat) && (!I.npc || (!i.so_market && compradores(i.item).has(I.npc))))
       .sort((a, b) => (I.ordem === 'nome' ? a.item.localeCompare(b.item) : I.ordem === 'qtd' ? b.qtd - a.qtd : I.ordem === 'un' ? b.un - a.un : (b.valorMkt || b.valor) - (a.valorMkt || a.valor) || a.item.localeCompare(b.item)));
     const totUn = linhas.reduce((t, i) => t + i.qtd, 0), totVal = linhas.reduce((t, i) => t + i.valor, 0), semNpc = linhas.filter((i) => !i.npc).length;

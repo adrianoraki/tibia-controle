@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.66.1",
+    "data": "2026-11-28T19:30:00-03:00",
+    "tipo": "correcao",
+    "titulo": "Inventário aparecendo vazio depois de trocar o filtro",
+    "texto": "Se um filtro escolhido antes (uma categoria antiga ou um NPC que saiu da lista) ficasse sem itens, o inventário aparecia vazio mesmo com “Tudo” no seletor. Agora o filtro volta sozinho para “Tudo”."
+  },
+  {
     "versao": "1.66.0",
     "data": "2026-11-28T19:25:00-03:00",
     "tipo": "melhoria",
