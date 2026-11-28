@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.65.1",
+    "data": "2026-11-28T19:00:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Várias abas no mesmo navegador de novo",
+    "texto": "Dá para abrir o TibiaHub em várias abas do mesmo navegador (ex.: mapa numa aba e inventário em outra) sem o aviso de “aberto em outra aba”. Continua valendo a proteção principal: a conta fica aberta em um navegador ou aparelho por vez."
+  },
+  {
     "versao": "1.65.0",
     "data": "2026-11-28T18:55:00-03:00",
     "tipo": "melhoria",

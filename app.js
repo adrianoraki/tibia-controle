@@ -226,14 +226,13 @@ $('#btn-esqueci').onclick = async () => {
 };
 $('#btn-sair').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
-// ---------- uma tela só: a conta fica aberta em um navegador e em uma aba por vez ----------
+// ---------- uma tela só: a conta fica aberta em um navegador/aparelho por vez (várias abas no mesmo navegador podem) ----------
 // cada navegador tem um código (guardado nele); ao abrir o site, este navegador "assume" a conta e os outros saem
 const SESSAO_ID = (() => { try { let v = localStorage.getItem('tc_sessao'); if (!/^[a-f0-9-]{36}$/.test(v || '')) { v = crypto.randomUUID(); localStorage.setItem('tc_sessao', v); } return v; } catch { return crypto.randomUUID(); } })();
 let sessaoSaindo = false;
 async function assumirSessao() {
   const { error } = await sb.rpc('sessao_assumir', { p_id: SESSAO_ID }); if (error) return;
   try { await sb.auth.signOut({ scope: 'others' }); } catch { /* ok: os outros saem na próxima conferência */ }
-  abaAssumir();
 }
 async function conferirSessao() {
   if (!S.user || sessaoSaindo || document.hidden) return;
@@ -247,16 +246,6 @@ async function conferirSessao() {
 }
 setInterval(conferirSessao, 30e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirSessao(); });
-// abas: a aba aberta por último fica com o site; as outras mostram um aviso com o botão "Usar aqui"
-const ABA_ID = crypto.randomUUID(), canalAba = 'BroadcastChannel' in window ? new BroadcastChannel('tc_aba') : null;
-function abaAssumir() { $('#aba-outra')?.remove(); canalAba?.postMessage({ tipo: 'assumi', aba: ABA_ID }); }
-canalAba?.addEventListener('message', (e) => {
-  if (e.data?.tipo !== 'assumi' || e.data.aba === ABA_ID || !S.user || $('#aba-outra')) return;
-  const d = document.createElement('div'); d.id = 'aba-outra'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
-  d.innerHTML = '<div class="aba-outra-box"><b>O TibiaHub está aberto em outra aba</b><p class="muted">Para não misturar os dados, o site fica aberto em uma aba por vez.</p><button type="button" class="btn" data-aba-usar>Usar nesta aba</button></div>';
-  document.body.append(d);
-});
-document.addEventListener('click', (e) => { if (e.target.closest('[data-aba-usar]')) { abaAssumir(); conferirSessao(); } });
 try { if (sessionStorage.getItem('tc_saiu_outro')) { sessionStorage.removeItem('tc_saiu_outro'); setTimeout(() => { const m = $('#msg-auth'); if (m) m.textContent = 'Sua conta foi aberta em outro navegador ou aparelho, então saímos daqui. Entre de novo para usar neste.'; }, 0); } } catch { /* ok */ }
 
 // (setTimeout evita travar o cliente ao chamar o Supabase dentro do evento de login)
