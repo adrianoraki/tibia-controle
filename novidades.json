@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.66.0",
+    "data": "2026-11-28T19:25:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Inventário: “Mostrar” por tipo, igual ao depot do jogo",
+    "texto": "O inventário ganhou o filtro “Mostrar”, como no depot e no Market do Tibia: Armaduras, Calças, Botas, Capacetes, Escudos, Amuletos, Anéis, Espadas, Machados, Clavas, Distância, Munição, Wands e rods, Poções, Runas, Comida, Produtos de criatura, Valiosos, Soul cores e mais, com a quantidade de cada um. Também corrigimos a leitura dos tipos da TibiaWiki, que deixava quase tudo em “Outros”."
+  },
+  {
     "versao": "1.65.3",
     "data": "2026-11-28T19:15:00-03:00",
     "tipo": "melhoria",

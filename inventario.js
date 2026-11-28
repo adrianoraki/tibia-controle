@@ -21,10 +21,19 @@
     if (nomes.length) { const { data } = await sb.rpc('tipos_dos_itens', { p_nomes: nomes }); I.tipos = new Map((data || []).map((x) => [x.nome, x.tipo])); render(); }
   }
   // abas do stash: tipo da TibiaWiki (primarytype) → grupo
-  const CATS = [['armas', '⚔️ Armas', /^(swords|axes|clubs|wands|rods|fist fighting weapons|throwing weapons)$/], ['distancia', '🏹 Distância', /^(distance weapons|ammunition|quivers)$/],
-    ['equip', '🛡️ Equipamentos', /^(armors|helmets|legs|boots|shields|spellbooks|amulets( and necklaces)?|rings)$/], ['potions', '🧪 Potions', /potions?/], ['runas', '🔮 Runas', /^runes$/],
-    ['comida', '🍖 Comida', /^food$/], ['criatura', '🐾 Produtos de criatura', /^creature products$/], ['valiosos', '💎 Valiosos', /^valuables$/], ['ferramentas', '🔧 Ferramentas', /^tools/]];
-  const catDe = (item) => { const t = String(I.tipos.get(String(item).toLowerCase()) || '').toLowerCase(); if (!t) return null; const c = CATS.find(([, , re]) => re.test(t)); return c ? c[0] : 'outros'; };
+  // "Mostrar" igual ao filtro do depot/Market do jogo: tipo do item na TibiaWiki (primarytype) → categoria
+  const CATS = [
+    ['Equipamentos', [['armaduras', 'Armaduras', /^armors$/], ['calcas', 'Calças (legs)', /^legs$/], ['botas', 'Botas', /^boots$/], ['capacetes', 'Capacetes', /^helmets$/],
+      ['escudos', 'Escudos e spellbooks', /^(shields|spellbooks)$/], ['amuletos', 'Amuletos e colares', /^amulets/], ['aneis', 'Anéis', /^rings$/], ['aljavas', 'Aljavas', /^quivers$/], ['extra', 'Slot extra', /^extra slot$/]]],
+    ['Armas', [['espadas', 'Espadas', /^sword weapons$/], ['machados', 'Machados', /^axe weapons$/], ['clavas', 'Clavas', /^club weapons$/], ['distancia', 'Distância', /^distance weapons$/],
+      ['municao', 'Munição', /^ammunition$/], ['wands', 'Wands e rods', /^(wands|rods)$/], ['punhos', 'Punhos (fist)', /^fist fighting weapons$/], ['treino', 'Armas de treino', /^(exercise|training) weapons$/]]],
+    ['Consumíveis', [['potions', 'Poções', /^liquids$/], ['runas', 'Runas', /runes$/], ['comida', 'Comida', /^food$/]]],
+    ['Loot e outros', [['criatura', 'Produtos de criatura', /^creature products$/], ['valiosos', 'Valiosos (gemas, joias)', /^valuables$/], ['soulcores', 'Soul cores', /^soul cores$/],
+      ['ferramentas', 'Ferramentas', /^(tools|taming items|keys|light sources)$/], ['recipientes', 'Recipientes', /^containers$/],
+      ['decoracao', 'Decoração', /decorat|furniture|dolls|troph|wall|lamps|musical|party|flowers|plants|books|documents|painting|kitchen|fluid/], ['quest', 'Itens de quest', /^quest/]]],
+  ];
+  const CATS_PLANO = CATS.flatMap(([, l]) => l);
+  const catDe = (item) => { const t = String(I.tipos.get(String(item).toLowerCase()) || '').toLowerCase(); if (!t) return null; const c = CATS_PLANO.find(([, , re]) => re.test(t)); return c ? c[0] : 'outros'; };
   // NPCs que compram cada item (melhor preço + outros da lista do Vender NPC)
   const CID_PRIO = ['Thais', 'Venore', 'Edron', 'Yalahar'];
   function prioNpc(n) { const cs = I.cidades?.get(n); if (!cs) return 9; let m = 9; for (const c of cs) { const k = CID_PRIO.indexOf(c); if (k >= 0 && k < m) m = k; } return m; }
@@ -67,8 +76,9 @@
     if (I.npc && !npcs.has(I.npc)) npcs.set(I.npc, linhas.filter((i) => !i.so_market && compradores(i.item).has(I.npc)).reduce((x, i) => ({ t: x.t + 1, n: x.n + i.qtd, v: x.v + (compradores(i.item).get(I.npc) || 0) * i.qtd }), { t: 0, n: 0, v: 0 }));
     const lista = [...npcs].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
     const semTipo = linhas.length && !I.tipos.size;
-    return `<div class="inv-linha-filtros"><div class="inv-abas" role="tablist" aria-label="Categorias"><button type="button" role="tab" class="chip ${!I.cat ? 'ativo' : ''}" aria-selected="${!I.cat}" data-inv-cat="">Todos <small>${fmt(linhas.length)}</small></button>${
-      [...CATS.map(([k, t]) => [k, t]), ['outros', '📦 Outros']].filter(([k]) => cont.get(k)).map(([k, t]) => `<button type="button" role="tab" class="chip ${I.cat === k ? 'ativo' : ''}" aria-selected="${I.cat === k}" data-inv-cat="${k}">${t} <small>${fmt(cont.get(k))}</small></button>`).join('')}</div>
+    const opc = (k, t) => (cont.get(k) ? `<option value="${k}" ${I.cat === k ? 'selected' : ''}>${t} (${fmt(cont.get(k))})</option>` : '');
+    return `<div class="inv-linha-filtros"><div class="inv-mostrar"><label>👁️ Mostrar<select data-inv="cat" aria-label="Mostrar por tipo"><option value="">Tudo (${fmt(linhas.length)})</option>${
+      CATS.map(([g, l]) => { const o = l.map(([k, t]) => opc(k, t)).join(''); return o ? `<optgroup label="${g}">${o}</optgroup>` : ''; }).join('')}${opc('outros', 'Outros')}</select></label></div>
       <div class="inv-npcsel"><label>🧑 Por NPC<select data-inv="npc"><option value="">Todos os NPCs</option>${lista.map(([n, x]) => `<option value="${esc(n)}" ${I.npc === n ? 'selected' : ''}>${esc(n)} · ${fmt(x.n)} ite${x.n > 1 ? 'ns' : 'm'}${x.t > 1 ? ` (${fmt(x.t)} tipos)` : ''} · ${fmtC(x.v)}</option>`).join('')}</select></label>
       ${I.npc ? `<span class="muted">Mostrando o que <b>${esc(I.npc)}</b> compra do seu inventário.</span> <button type="button" class="link" data-ir="npcs">ver onde ele fica</button>` : semTipo ? '<span class="muted">As categorias estão chegando da TibiaWiki (alguns minutos).</span>' : ''}</div></div>`;
   }
@@ -272,6 +282,7 @@
       const tr = [...document.querySelectorAll('#inventario-app [data-inv-marcar]')].map((x) => x.dataset.invMarcar);
       tr.forEach((n) => (e.target.checked ? I.marc.add(n) : I.marc.delete(n))); render(); return;
     }
+    if (e.target.dataset?.inv === 'cat' && $('#inventario-app')?.contains(e.target)) { I.cat = String(e.target.value).slice(0, 20); I.pag = 1; render(); return; }
     if (e.target.dataset?.inv === 'npc' && $('#inventario-app')?.contains(e.target)) { I.npc = String(e.target.value).slice(0, 80); I.pag = 1; render(); return; }
     if (e.target.dataset?.inv !== 'ordem') return;
     I.ordem = e.target.value; I.pag = 1; render();
