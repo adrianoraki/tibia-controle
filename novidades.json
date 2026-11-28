@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.65.0",
+    "data": "2026-11-28T18:55:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Sua conta aberta em um lugar por vez",
+    "texto": "Por segurança, a conta agora fica aberta em um navegador por vez: se você (ou alguém) entrar em outro navegador ou aparelho, o anterior sai sozinho em até 30 segundos e mostra o aviso. No mesmo navegador, o site fica em uma aba por vez: as outras abas mostram um aviso com o botão “Usar nesta aba”."
+  },
+  {
     "versao": "1.64.0",
     "data": "2026-11-28T18:45:00-03:00",
     "tipo": "novo",

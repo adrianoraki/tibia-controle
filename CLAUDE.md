@@ -22,6 +22,8 @@ O site lê a versão atual da primeira entrada de `novidades.json` (rodapé e ca
 - O aviso "PARE!" do console fica em tema.js; tokens de e-mail são tirados do endereço em app.js (onAuthStateChange).
 - Limite de linhas por conta (gatilho limite_linhas_usuario): compras_market 3.000, historico_precos/gastos_extras/loot_guardado 20.000, hunts 50.000 (além do limite do plano grátis).
 - Senhas vazadas: o recurso do Supabase é só do plano Pro; o site faz a checagem por conta própria (ui.js window.senhaVazada: k-anonimato na api.pwnedpasswords.com, liberada no connect-src) no cadastro, na troca e na recuperação de senha. Se a API não responder, não bloqueia.
+- Uma tela só: tabela sessao_unica (RLS sem policies) + RPCs sessao_assumir/sessao_conferir. Cada navegador tem um código em localStorage tc_sessao; iniciar() assume a conta e chama signOut({scope:"others"}); a cada 30s (e ao voltar para a aba) confere e, se outro navegador assumiu, sai com aviso. Abas: BroadcastChannel tc_aba, a mais nova fica com o site e as outras mostram "Usar nesta aba".
+- Inventário: inventario.so_market (RPC inventario_so_market) tira o item das contas/listas de NPC; venda no Market pela RPC vender_inventario_market (baixa no inventário, banco venda_market, salva preço).
 
 ## Visual
 - visual.css (depois de tema.css): temas medieval e moderno (data-tema; lista em tema.js + ui.js TEMAS), botão 🎨 no topo, paginação padrão paginar(id, lista, tam, redesenhar) em app.js (classe .paginacao, data-pg="id:n"), barra de baixo no celular (lateral.js .nav-baixo, ≤700px), menu em ícones no tablet (901–1200px).

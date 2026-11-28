@@ -493,3 +493,7 @@ span.mp-npc-foto{display:grid;place-items:center;font-size:30px}
 .inv-somkt{display:block;margin-top:1px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:10.5px;text-decoration:underline dotted;cursor:pointer;opacity:.75}
 .inv-somkt:hover{color:#3b82f6;opacity:1}
 @media (max-width:760px){.inv-somkt{display:inline;margin-left:6px}}
+/* aviso: site aberto em outra aba */
+#aba-outra{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);padding:20px}
+.aba-outra-box{max-width:380px;background:var(--card);color:var(--txt);border:1px solid var(--borda);border-radius:16px;padding:22px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sombra)}
+.aba-outra-box b{font-size:17px}
