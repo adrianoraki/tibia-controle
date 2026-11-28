@@ -501,3 +501,12 @@ span.mp-npc-foto{display:grid;place-items:center;font-size:30px}
 #tabela-market .acao-npc{white-space:nowrap}
 #tabela-market .acao-npc .btn-ok-txt{padding:0 8px 0 6px}
 #tabela-market .btn-editar{padding:5px 8px}
+@media (max-width:1250px){
+  #tabela-market{font-size:12.5px}
+  #tabela-market th{white-space:normal;font-size:11px;line-height:1.2}
+  #tabela-market th,#tabela-market td{padding-left:4px;padding-right:4px}
+  #tabela-market .item-nome{white-space:normal}
+  #tabela-market .item-nome .item-mini{width:22px;height:22px}
+  #tabela-market .tag-ok,#tabela-market .tag-espera,#tabela-market .tag-btn{font-size:11.5px;padding:2px 6px}
+  #tabela-market .acao-npc .btn-ok-txt{height:28px;font-size:11.5px}
+}

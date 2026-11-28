@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.65.3",
+    "data": "2026-11-28T19:15:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Market sem barra de rolagem",
+    "texto": "A tabela de compras planejadas do Market agora se ajusta à largura da tela (títulos quebram em duas linhas e as colunas ficam mais enxutas), mostrando tudo sem a barra de rolagem para o lado."
+  },
+  {
     "versao": "1.65.2",
     "data": "2026-11-28T19:10:00-03:00",
     "tipo": "melhoria",
