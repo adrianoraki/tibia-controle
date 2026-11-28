@@ -493,3 +493,11 @@ span.mp-npc-foto{display:grid;place-items:center;font-size:30px}
 .inv-somkt{display:block;margin-top:1px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:10.5px;text-decoration:underline dotted;cursor:pointer;opacity:.75}
 .inv-somkt:hover{color:#3b82f6;opacity:1}
 @media (max-width:760px){.inv-somkt{display:inline;margin-left:6px}}
+/* Market: "✓ 130 de 150" clicável e tabela mais enxuta */
+.tag-btn{border:0;cursor:pointer;font:inherit;font-size:13px;font-weight:600}
+.tag-btn small{font-weight:500;opacity:.8}
+.tag-btn:hover{outline:1px solid var(--verde)}
+#tabela-market th,#tabela-market td{padding-left:6px;padding-right:6px}
+#tabela-market .acao-npc{white-space:nowrap}
+#tabela-market .acao-npc .btn-ok-txt{padding:0 8px 0 6px}
+#tabela-market .btn-editar{padding:5px 8px}

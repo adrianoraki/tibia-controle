@@ -1034,7 +1034,7 @@ const ICONE_OK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="t
 function linhaCompra(c) {
   const r = calcCompra(c), ed = editandoCompra.has(c.id);
   const ini = `<tr data-id="${c.id}"${ed ? ' class="npc-editando"' : ''}><td><span class="item-nome">${imgDoItem(c.item)}${esc(c.item)}</span></td><td class="num">${fmt(c.qtd)}</td>`;
-  const meio = `<td class="num">${fmt(c.preco_unit)}</td><td class="muted">${c.tipo === 'criar' ? 'Criar oferta' : 'Aceitar oferta'}</td><td class="num">${fmt(r.tx)}</td><td class="num">${fmt(r.total)}</td><td class="num">${r.npc ? fmt(r.npc.preco) : '—'}</td>`;
+  const meio = `<td class="num">${fmt(c.preco_unit)}</td><td class="muted">${c.tipo === 'criar' ? 'Criei' : 'Aceitei'}</td><td class="num">${fmt(r.tx)}</td><td class="num">${fmt(r.total)}</td><td class="num">${r.npc ? fmt(r.npc.preco) : '—'}</td>`;
   const apagar = `<button class="del" data-id="${c.id}" title="Apagar" aria-label="Apagar compra de ${esc(c.item)}">✕</button>`;
   if (ed) return `<tr data-id="${c.id}" class="npc-editando"><td><span class="item-nome">${imgDoItem(c.item)}${esc(c.item)}</span></td>` +
     `<td class="num"><input class="qtd" data-campo="planejado" data-num inputmode="numeric" value="${fmt(c.qtd)}" title="Quantidade da oferta" aria-label="Quantidade planejada"></td>` +
@@ -1046,12 +1046,12 @@ function linhaCompra(c) {
   const comprou = c.qtd_comprada != null, vendeuTudo = comprou && (c.qtd_vendida || 0) >= c.qtd_comprada && c.qtd_comprada > 0;
   const confirmar = !comprou
     ? `<button class="btn-ok btn-ok-txt" type="button" data-compra-acao="confirmar-compra" title="A oferta foi aceita: recebi os itens pelo preço que coloquei">${ICONE_OK}<span>Comprei</span></button>`
-    : !vendeuTudo && r.npc ? `<button class="btn-ok btn-ok-txt" type="button" data-compra-acao="confirmar-venda" title="Vendi tudo o que comprei no NPC">${ICONE_OK}<span>Vendi</span></button>` : '';
+    : !vendeuTudo && r.npc ? `<button class="btn-ok btn-ok-txt" type="button" data-compra-acao="confirmar-venda" title="Vendi no NPC (pergunta quantos)">${ICONE_OK}<span>Vendi</span></button>` : '';
   return ini +
-    `<td class="num">${comprou ? `<span class="tag-ok">✓ ${fmt(c.qtd_comprada)}</span>` : '<span class="tag-espera" title="Oferta no Market ainda não confirmada">⏳ aguardando</span>'}</td>` + meio +
+    `<td class="num">${comprou ? `<button type="button" class="tag-ok tag-btn" data-compra-acao="corrigir-comprada" title="Corrigir quantos vieram">✓ ${fmt(c.qtd_comprada)}${c.qtd_comprada < c.qtd ? `<small> de ${fmt(c.qtd)}</small>` : ''} ✎</button>` : '<span class="tag-espera" title="Oferta no Market ainda não confirmada">⏳ aguardando</span>'}</td>` + meio +
     `<td class="num">${c.qtd_vendida ? `<span class="${vendeuTudo ? 'tag-ok' : ''}">${vendeuTudo ? '✓ ' : ''}${fmt(c.qtd_vendida)}</span>` : '<span class="muted">0</span>'}</td>` +
     `<td class="num ${cls(r.lucro)}"><b>${r.lucro == null ? '—' : fmt(r.lucro)}</b></td><td class="num ${cls(r.realizado)}">${r.vend ? `<b>${fmt(r.realizado)}</b>` : '<span class="muted">—</span>'}</td>` +
-    `<td class="acao-npc">${confirmar} <button class="btn-editar" type="button" data-compra-acao="editar" title="Editar quantidade, preço, Comprei e Vendi" aria-label="Editar compra de ${esc(c.item)}">✎ Editar</button> ${apagar}</td></tr>`;
+    `<td class="acao-npc">${confirmar} <button class="btn-editar" type="button" data-compra-acao="editar" title="Editar quantidade, preço, Comprei e Vendi" aria-label="Editar compra de ${esc(c.item)}">✎</button> ${apagar}</td></tr>`;
 }
 function renderMarketResumo() {
   let tot = 0, tx = 0, lu = 0, re = 0; for (const c of S.compras) { const r = calcCompra(c); tot += r.total; tx += r.tx; lu += r.lucro || 0; re += r.realizado; }
@@ -1063,7 +1063,7 @@ function renderMarket() {
   const t = $('#tabela-market');
   renderMarketResumo();
   if (!S.compras.length) return (t.innerHTML = '<tr><td class="bloqueio">Nenhuma compra planejada.</td></tr>');
-  t.innerHTML = `<tr><th>Item</th><th class="num">Planejado</th><th class="num" title="Quantos você conseguiu comprar">Comprei</th><th class="num">Preço unit.</th><th>Tipo</th><th class="num">Taxa</th><th class="num">Total pago</th><th class="num">Preço NPC</th><th class="num" title="Quantos já vendeu no NPC">Vendi</th><th class="num">Lucro previsto</th><th class="num">Lucro realizado</th><th></th></tr>` +
+  t.innerHTML = `<tr><th>Item</th><th class="num">Planejado</th><th class="num" title="Quantos você conseguiu comprar">Comprei</th><th class="num">Preço unit.</th><th title="Criei a oferta ou aceitei uma oferta">Oferta</th><th class="num">Taxa</th><th class="num">Total pago</th><th class="num">Preço NPC</th><th class="num" title="Quantos já vendeu no NPC">Vendi</th><th class="num">Lucro previsto</th><th class="num">Lucro realizado</th><th></th></tr>` +
     paginar('tabela-market', S.compras, 15, renderMarket).map(linhaCompra).join('');
 }
 function trocarLinhaCompra(id) {
@@ -1081,6 +1081,7 @@ $('#tabela-market').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-compra-acao]'); if (!b) return;
   const id = +b.closest('tr').dataset.id;
   if (b.dataset.compraAcao === 'editar') { editandoCompra.add(id); trocarLinhaCompra(id); $(`#tabela-market tr[data-id="${id}"] input`)?.focus(); }
+  else if (b.dataset.compraAcao === 'corrigir-comprada') corrigirComprada(id);
   else if (b.dataset.compraAcao === 'confirmar-compra' || b.dataset.compraAcao === 'confirmar-venda') confirmarCompraVenda(id, b.dataset.compraAcao === 'confirmar-venda');
   else salvarCompra(id, b);
 });
@@ -1088,20 +1089,39 @@ $('#tabela-market').addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || !e.target.matches('input[data-campo]')) return;
   e.preventDefault(); salvarCompra(+e.target.closest('tr').dataset.id);
 });
-// um clique: "recebi todos pelo preço da oferta" ou "vendi tudo no NPC"
+// "Comprei": pergunta quantos vieram (a oferta pode ter sido aceita só em parte, ex.: 130 de 150).
+// "Vendi": pergunta quantos vendeu no NPC (soma ao que já tinha vendido)
 async function confirmarCompraVenda(id, venda) {
   const c = S.compras.find((x) => x.id === id); if (!c) return;
-  const r = calcCompra({ ...c, qtd_comprada: c.qtd_comprada ?? c.qtd });
-  const ok = venda
-    ? await confirmar('Vendeu tudo no NPC?', `Confirmar que vendeu ${fmt(c.qtd_comprada)} ${c.item} para ${r.npc.npc} por ${fmt(r.npc.preco)} gp cada?\nEntra no seu banco: ${fmt(c.qtd_comprada * r.npc.preco)} gp · lucro: ${fmt(Math.round(c.qtd_comprada * (r.npc.preco - r.unit)))} gp.`, { ok: '✓ Vendi tudo' })
-    : await confirmar('A compra foi concluída?', `Confirmar que recebeu ${fmt(c.qtd)} ${c.item} por ${fmt(c.preco_unit)} gp cada?\nTotal pago: ${fmt(r.total)} gp${r.tx ? ` (com ${fmt(r.tx)} gp de taxa)` : ''}.\nSe recebeu só uma parte, use Editar.`, { ok: '✓ Comprei' });
-  if (!ok) return;
-  const upd = venda ? { qtd_vendida: c.qtd_comprada } : { qtd_comprada: c.qtd };
+  const so = (v) => parseInt(String(v).replace(/\D/g, ''), 10) || 0;
+  let upd;
+  if (venda) {
+    const r = calcCompra(c), falta = (c.qtd_comprada || 0) - (c.qtd_vendida || 0); if (falta < 1 || !r.npc) return;
+    const q = await dialogo({ titulo: `Vendi no NPC · ${c.item}`, texto: `Quantos vendeu para ${r.npc.npc} (${fmt(r.npc.preco)} gp cada)? Faltam vender ${fmt(falta)}.`, ok: '✓ Vendi',
+      campo: { valor: String(falta), placeholder: 'ex: 100' }, validar: (v) => (so(v) >= 1 && so(v) <= falta ? '' : `Digite de 1 a ${fmt(falta)}.`) });
+    if (q == null) return; upd = { qtd_vendida: (c.qtd_vendida || 0) + so(q) };
+  } else {
+    const q = await dialogo({ titulo: `Comprei · ${c.item}`, texto: `Quantos você recebeu por ${fmt(c.preco_unit)} gp cada? A oferta era de ${fmt(c.qtd)}. Se veio só uma parte (ex.: 130 de 150), digite o que veio.`, ok: '✓ Comprei',
+      campo: { valor: String(c.qtd), placeholder: 'ex: 130' }, validar: (v) => (so(v) >= 1 && so(v) <= c.qtd ? '' : `Digite de 1 a ${fmt(c.qtd)}.`) });
+    if (q == null) return; upd = { qtd_comprada: so(q) };
+  }
   const { data, error } = await sb.from('compras_market').update(upd).eq('id', id).select().single();
   if (error) return erro(error);
   Object.assign(c, data); trocarLinhaCompra(id); renderMarketResumo(); renderPainel(); syncBanco();
   const rr = calcCompra(c);
-  toast(venda ? `Venda registrada! Lucro realizado: ${fmt(rr.realizado)} gp · saiu do inventário` : `Compra confirmada: ${fmt(c.qtd_comprada)} ${c.item} · entrou no inventário`);
+  toast(venda ? `Venda registrada! Lucro realizado: ${fmt(rr.realizado)} gp · saiu do inventário` : `Compra confirmada: ${fmt(c.qtd_comprada)} ${c.item}${c.qtd_comprada < c.qtd ? ` de ${fmt(c.qtd)}` : ''} · entrou no inventário`);
+  window.dispatchEvent(new Event('inventario-mudou'));
+}
+// tocar no "✓ 130" corrige quantos vieram
+async function corrigirComprada(id) {
+  const c = S.compras.find((x) => x.id === id); if (!c) return;
+  const so = (v) => parseInt(String(v).replace(/\D/g, ''), 10) || 0, min = c.qtd_vendida || 0;
+  const q = await dialogo({ titulo: `Corrigir quantos vieram · ${c.item}`, texto: `A oferta era de ${fmt(c.qtd)}.${min ? ` Você já vendeu ${fmt(min)}.` : ''}`, ok: 'Salvar',
+    campo: { valor: String(c.qtd_comprada ?? c.qtd), placeholder: 'ex: 130' }, validar: (v) => (so(v) >= Math.max(1, min) && so(v) <= c.qtd ? '' : `Digite de ${fmt(Math.max(1, min))} a ${fmt(c.qtd)}.`) });
+  if (q == null) return;
+  const { data, error } = await sb.from('compras_market').update({ qtd_comprada: so(q) }).eq('id', id).select().single();
+  if (error) return erro(error);
+  Object.assign(c, data); trocarLinhaCompra(id); renderMarketResumo(); renderPainel(); syncBanco(); toast(`Salvo: ${fmt(c.qtd_comprada)} de ${fmt(c.qtd)} ${c.item}`);
   window.dispatchEvent(new Event('inventario-mudou'));
 }
 async function salvarCompra(id, btn) {

@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.65.2",
+    "data": "2026-11-28T19:10:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Market: comprou só uma parte da oferta",
+    "texto": "Nas compras planejadas, o botão ✓ Comprei agora pergunta quantos itens vieram (ex.: a oferta era de 150 e venderam 130) e o ✓ Vendi pergunta quantos você vendeu no NPC. Para corrigir depois, toque no “✓ 130 de 150” da coluna Comprei. A tabela também ficou mais enxuta, sem rolagem para o lado."
+  },
+  {
     "versao": "1.65.1",
     "data": "2026-11-28T19:00:00-03:00",
     "tipo": "melhoria",
