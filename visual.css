@@ -513,3 +513,6 @@ span.mp-npc-foto{display:grid;place-items:center;font-size:30px}
 .inv-mostrar label{display:flex;flex-direction:row!important;align-items:center;gap:8px;color:var(--muted);margin:0;font-size:13px}
 .inv-mostrar select{width:auto;min-width:200px}
 @media (max-width:760px){.inv-mostrar{flex:1 1 100%}.inv-mostrar label{width:100%}.inv-mostrar select{flex:1;min-width:0}}
+/* itens que o NPC compra e você não tem (0) */
+#inventario-app tr.inv-zero td:not(.inv-acoes):not(.inv-ck){opacity:.55}
+#inventario-app .dp-slot.inv-zero{opacity:.45;filter:grayscale(.6)}

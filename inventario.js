@@ -37,6 +37,17 @@
   // NPCs que compram cada item (melhor preço + outros da lista do Vender NPC)
   const CID_PRIO = ['Thais', 'Venore', 'Edron', 'Yalahar'];
   function prioNpc(n) { const cs = I.cidades?.get(n); if (!cs) return 9; let m = 9; for (const c of cs) { const k = CID_PRIO.indexOf(c); if (k >= 0 && k < m) m = k; } return m; }
+  // índice NPC → itens que ele compra (para mostrar também os que você ainda não tem, com 0)
+  let idxNpc = null, idxTam = -1;
+  function itensDoNpc(npc) {
+    if (!idxNpc || idxTam !== (S.itens || []).length) {
+      idxNpc = new Map(); idxTam = (S.itens || []).length;
+      const add = (n, item) => { if (!idxNpc.has(n)) idxNpc.set(n, new Set()); idxNpc.get(n).add(item); };
+      for (const r of S.itens || []) { add(r.npc, r.item);
+        for (const parte of String(r.npcs || '').replace(/\|.*$/s, '').split(',')) { const m = parte.trim().match(/^([A-Z][A-Za-z' .()-]*?)(?::\s*\d+)?$/); if (m) add(m[1].trim(), r.item); } }
+    }
+    return idxNpc.get(npc) || new Set();
+  }
   function compradores(item) {
     const n = String(item).toLowerCase(), out = new Map();
     for (const r of S.itens || []) { if (r.item.toLowerCase() !== n) continue; out.set(r.npc, r.preco);
@@ -69,7 +80,7 @@
     // Entre os que empatam, fica o de Thais, Venore, Edron ou Yalahar (nessa ordem); o total mostra as unidades, não os tipos de item
     const npcs = new Map();
     for (const i of linhas) {
-      if (i.so_market) continue;
+      if (i.so_market || i.zero) continue;
       const porPreco = new Map(); for (const [n, p] of compradores(i.item)) { const k = p || 0; if (!porPreco.has(k)) porPreco.set(k, []); porPreco.get(k).push(n); }
       for (const [p, ns] of porPreco) { const n = ns.sort((a, b) => prioNpc(a) - prioNpc(b) || a.localeCompare(b))[0];
         const x = npcs.get(n) || { t: 0, n: 0, v: 0 }; x.t++; x.n += i.qtd; x.v += p * i.qtd; npcs.set(n, x); }
@@ -81,7 +92,7 @@
     return `<div class="inv-linha-filtros"><div class="inv-mostrar"><label>👁️ Mostrar<select data-inv="cat" aria-label="Mostrar por tipo"><option value="">Tudo (${fmt(linhas.length)})</option>${
       CATS.map(([g, l]) => { const o = l.map(([k, t]) => opc(k, t)).join(''); return o ? `<optgroup label="${g}">${o}</optgroup>` : ''; }).join('')}${opc('outros', 'Outros')}</select></label></div>
       <div class="inv-npcsel"><label>🧑 Por NPC<select data-inv="npc"><option value="">Todos os NPCs</option>${lista.map(([n, x]) => `<option value="${esc(n)}" ${I.npc === n ? 'selected' : ''}>${esc(n)} · ${fmt(x.n)} ite${x.n > 1 ? 'ns' : 'm'}${x.t > 1 ? ` (${fmt(x.t)} tipos)` : ''} · ${fmtC(x.v)}</option>`).join('')}</select></label>
-      ${I.npc ? `<span class="muted">Mostrando o que <b>${esc(I.npc)}</b> compra do seu inventário.</span> <button type="button" class="link" data-ir="npcs">ver onde ele fica</button>` : semTipo ? '<span class="muted">As categorias estão chegando da TibiaWiki (alguns minutos).</span>' : ''}</div></div>`;
+      ${I.npc ? `<span class="muted">Tudo o que <b>${esc(I.npc)}</b> compra: primeiro os que você tem, depois os com 0.</span> <button type="button" class="link" data-ir="npcs">ver onde ele fica</button>` : semTipo ? '<span class="muted">As categorias estão chegando da TibiaWiki (alguns minutos).</span>' : ''}</div></div>`;
   }
   function render() {
     const el = $('#inventario-app'); if (!el || !I.lista) return;
@@ -94,11 +105,22 @@
     const linhas = I.lista.map((i) => { const p = i.so_market ? null : melhorPreco(i.item), m = i.preco_market || pm.get(i.item.toLowerCase()) || null; return { ...i, npc: p, valor: p ? p.preco * i.qtd : 0, mkt: m, manual: !!i.preco_market, valorMkt: m ? m * i.qtd : 0, un: Math.max(m || 0, p?.preco || 0) }; });
     // filtro que ficou sem itens (categoria antiga, NPC que saiu da lista): volta para Tudo em vez de mostrar a lista vazia
     if (I.cat && !linhas.some((i) => (catDe(i.item) || 'outros') === I.cat)) I.cat = '';
-    if (I.npc && !linhas.some((i) => !i.so_market && compradores(i.item).has(I.npc))) I.npc = '';
-    const vis = linhas.filter((i) => (!q || i.item.toLowerCase().includes(q)) && (!I.cat || (catDe(i.item) || 'outros') === I.cat) && (!I.npc || (!i.so_market && compradores(i.item).has(I.npc))))
-      .sort((a, b) => (I.ordem === 'nome' ? a.item.localeCompare(b.item) : I.ordem === 'qtd' ? b.qtd - a.qtd : I.ordem === 'un' ? b.un - a.un : (b.valorMkt || b.valor) - (a.valorMkt || a.valor) || a.item.localeCompare(b.item)));
-    const totUn = linhas.reduce((t, i) => t + i.qtd, 0), totVal = linhas.reduce((t, i) => t + i.valor, 0), semNpc = linhas.filter((i) => !i.npc).length;
-    const totMkt = linhas.reduce((t, i) => t + (i.valorMkt || i.valor), 0), banco = S.perfil?.banco || 0;
+    // com um NPC escolhido, entram também os itens que ele compra e você não tem (quantidade 0)
+    if (I.npc) {
+      const tem = new Set(I.lista.map((i) => i.item.toLowerCase())), faltam = [];
+      for (const nome of itensDoNpc(I.npc)) if (!tem.has(nome.toLowerCase())) { tem.add(nome.toLowerCase()); const p = melhorPreco(nome), m = pm.get(nome.toLowerCase()) || null;
+        faltam.push({ item: nome, qtd: 0, preco_market: null, so_market: false, zero: true, npc: p, valor: 0, mkt: m, manual: false, valorMkt: 0, un: Math.max(m || 0, p?.preco || 0) }); }
+      if (!faltam.length && !linhas.some((i) => !i.so_market && compradores(i.item).has(I.npc))) I.npc = '';
+      linhas.push(...faltam);
+      const semTipo = faltam.map((f) => f.item).filter((n) => !I.tipos.has(n.toLowerCase()) && !I.tiposPedidos?.has(n.toLowerCase())).slice(0, 3000);
+      if (semTipo.length) { I.tiposPedidos ||= new Set(); semTipo.forEach((n) => I.tiposPedidos.add(n.toLowerCase()));
+        sb.rpc('tipos_dos_itens', { p_nomes: semTipo }).then(({ data }) => { if (data?.length) { for (const x of data) I.tipos.set(x.nome, x.tipo); render(); } }); }
+    }
+    I.linhas = linhas;
+    const vis = linhas.filter((i) => (!q || i.item.toLowerCase().includes(q)) && (!I.cat || (catDe(i.item) || 'outros') === I.cat) && (!I.npc || i.zero || (!i.so_market && compradores(i.item).has(I.npc))))
+      .sort((a, b) => (!!a.zero - !!b.zero) || (I.ordem === 'nome' ? a.item.localeCompare(b.item) : I.ordem === 'qtd' ? b.qtd - a.qtd : I.ordem === 'un' ? b.un - a.un : (b.valorMkt || b.valor) - (a.valorMkt || a.valor) || a.item.localeCompare(b.item)));
+    const dono = linhas.filter((i) => !i.zero), totUn = dono.reduce((t, i) => t + i.qtd, 0), totVal = dono.reduce((t, i) => t + i.valor, 0), semNpc = dono.filter((i) => !i.npc).length;
+    const totMkt = dono.reduce((t, i) => t + (i.valorMkt || i.valor), 0), banco = S.perfil?.banco || 0;
     const tam = POR_PAG[I.vis] || 48, paginas = Math.max(1, Math.ceil(vis.length / tam));
     I.pag = Math.min(Math.max(1, I.pag || 1), paginas);
     const pag = vis.slice((I.pag - 1) * tam, I.pag * tam);
@@ -108,14 +130,14 @@
       ${Array.from({ length: paginas }, (_, k) => `<button type="button" role="tab" aria-selected="${I.pag === k + 1}" class="${I.pag === k + 1 ? 'ativo' : ''}" data-inv-pag="${k + 1}">${k + 1}</button>`).join('')}
       <button type="button" data-inv-pag="${I.pag + 1}" ${I.pag >= paginas ? 'disabled' : ''} aria-label="Próxima página">›</button></div>` : '';
     const depot = `<div class="inv-depot" role="listbox" aria-label="Itens, página ${I.pag} de ${paginas}">
-      ${pag.map((i) => `<button type="button" role="option" aria-selected="${I.sel === i.item}" class="dp-slot t-${tier(i.un)}${I.sel === i.item ? ' sel' : ''}" data-inv-sel="${esc(i.item)}" title="${esc(`${i.item} · ${fmt(i.qtd)} un.${i.un ? ` · ${fmt(i.un)} gp cada` : ''}`)}">${imgDoItem(i.item, 'dp-img')}${i.qtd > 1 ? `<span class="inv-qtd">${curto(i.qtd)}</span>` : ''}</button>`).join('')}
+      ${pag.map((i) => `<button type="button" role="option" aria-selected="${I.sel === i.item}" class="dp-slot t-${tier(i.un)}${I.sel === i.item ? ' sel' : ''}${i.zero ? ' inv-zero' : ''}" data-inv-sel="${esc(i.item)}" title="${esc(`${i.item} · ${fmt(i.qtd)} un.${i.un ? ` · ${fmt(i.un)} gp cada` : ''}`)}">${imgDoItem(i.item, 'dp-img')}${i.qtd > 1 || i.zero ? `<span class="inv-qtd">${curto(i.qtd)}</span>` : ''}</button>`).join('')}
       ${Array.from({ length: paginas > 1 && I.pag === paginas ? Math.min(12, tam - pag.length) : Math.max(0, Math.min(tam - pag.length, 24 - pag.length)) }, () => '<span class="dp-slot vazio" aria-hidden="true"></span>').join('')}</div>`;
     const lista = `<div class="tabela-wrap"><table class="inv-tab"><tr class="inv-cab"><th class="inv-ck"><input type="checkbox" data-inv-marcar-pag aria-label="Marcar os itens desta página" ${pag.length && pag.every((i) => I.marc.has(i.item)) ? 'checked' : ''}></th><th>Item</th><th class="num">Qtd</th><th>NPC (un.)</th><th class="num">Total NPC</th><th class="num">Market (un.)</th><th class="num">Total Market</th><th></th></tr>
-        ${pag.map((i) => `<tr class="${I.marc.has(i.item) ? 'marcada' : ''}"><td class="inv-ck"><input type="checkbox" data-inv-marcar="${esc(i.item)}" aria-label="Marcar ${esc(i.item)}" ${I.marc.has(i.item) ? 'checked' : ''}></td><td class="c-item"><span class="item-nome">${imgDoItem(i.item)}${esc(i.item)}</span></td><td class="num c-qtd">${I.marc.has(i.item) ? `<label class="inv-qv" title="Quantas você vendeu"><span class="inv-qv-rot">vendi</span><input type="number" inputmode="numeric" min="1" max="10000000" value="${qv(i)}" data-inv-qv="${esc(i.item)}" aria-label="Quantas ${esc(i.item)} você vendeu"> <small class="muted">de ${fmt(i.qtd)}</small></label>` : `<b>${fmt(i.qtd)}</b>`}</td>
-          <td class="muted inv-npc c-npc" data-rot="NPC (un.)" title="${i.npc ? esc(`${i.npc.npc} · ${fmt(i.npc.preco)} gp`) : i.so_market ? 'Você vende este item no Market' : 'Nenhum NPC compra: venda no Market'}">${i.npc ? `${fmt(i.npc.preco)} <small>${esc(i.npc.npc.replace(/\s*\(.*\)$/, ''))}</small><button type="button" class="inv-somkt" data-inv-somkt="${esc(i.item)}" data-v="1" title="Eu vendo este item no Market: tirar dos NPCs">só Market</button>` : i.so_market ? `🛒 Vendo no Market<button type="button" class="inv-somkt" data-inv-somkt="${esc(i.item)}" data-v="0" title="Voltar a mostrar os NPCs que compram">voltar NPC</button>` : 'Market'}</td>
+        ${pag.map((i) => `<tr class="${I.marc.has(i.item) ? 'marcada' : ''}${i.zero ? ' inv-zero' : ''}"><td class="inv-ck"><input type="checkbox" data-inv-marcar="${esc(i.item)}" aria-label="Marcar ${esc(i.item)}" ${I.marc.has(i.item) ? 'checked' : ''}></td><td class="c-item"><span class="item-nome">${imgDoItem(i.item)}${esc(i.item)}</span></td><td class="num c-qtd">${I.marc.has(i.item) ? `<label class="inv-qv" title="Quantas você vendeu"><span class="inv-qv-rot">vendi</span><input type="number" inputmode="numeric" min="1" max="10000000" value="${qv(i)}" data-inv-qv="${esc(i.item)}" aria-label="Quantas ${esc(i.item)} você vendeu"> <small class="muted">de ${fmt(i.qtd)}</small></label>` : `<b>${fmt(i.qtd)}</b>`}</td>
+          <td class="muted inv-npc c-npc" data-rot="NPC (un.)" title="${i.npc ? esc(`${i.npc.npc} · ${fmt(i.npc.preco)} gp`) : i.so_market ? 'Você vende este item no Market' : 'Nenhum NPC compra: venda no Market'}">${i.npc ? `${fmt(i.npc.preco)} <small>${esc(i.npc.npc.replace(/\s*\(.*\)$/, ''))}</small>${i.zero ? '' : `<button type="button" class="inv-somkt" data-inv-somkt="${esc(i.item)}" data-v="1" title="Eu vendo este item no Market: tirar dos NPCs">só Market</button>`}` : i.so_market ? `🛒 Vendo no Market<button type="button" class="inv-somkt" data-inv-somkt="${esc(i.item)}" data-v="0" title="Voltar a mostrar os NPCs que compram">voltar NPC</button>` : 'Market'}</td>
           <td class="num c-tnpc ${i.valor ? 'pos' : 'muted'}" data-rot="Total NPC">${i.valor ? fmt(i.valor) : '—'}</td>
-          <td class="num c-mkt" data-rot="Market (un.)"><button type="button" class="inv-mkt${i.manual ? ' manual' : ''}" data-inv-mkt="${esc(i.item)}" title="Clique para editar o preço de Market">${i.mkt ? fmt(i.mkt) : 'definir'}<span aria-hidden="true">✎</span></button></td><td class="num c-tmkt ${i.valorMkt > i.valor ? 'pos' : ''}" data-rot="Total Market">${i.valorMkt ? fmt(i.valorMkt) : '—'}</td>
-          <td class="inv-acoes">${i.npc ? `<button class="btn-ok btn-ok-txt" type="button" data-inv-vender="${esc(i.item)}" title="Vendi tudo no NPC: o valor entra no banco">💰 NPC</button>` : ''}<button class="btn-mkt" type="button" data-inv-vender-mkt="${esc(i.item)}" title="Vendi no Market: escolha a quantidade e o preço">🛒 Market</button><button class="btn-editar" type="button" data-inv-editar="${esc(i.item)}" title="Corrigir a quantidade">✎</button></td></tr>`).join('')}</table></div>`;
+          <td class="num c-mkt" data-rot="Market (un.)">${i.zero ? '<span class="muted">—</span>' : `<button type="button" class="inv-mkt${i.manual ? ' manual' : ''}" data-inv-mkt="${esc(i.item)}" title="Clique para editar o preço de Market">${i.mkt ? fmt(i.mkt) : 'definir'}<span aria-hidden="true">✎</span></button>`}</td><td class="num c-tmkt ${i.valorMkt > i.valor ? 'pos' : ''}" data-rot="Total Market">${i.valorMkt ? fmt(i.valorMkt) : '—'}</td>
+          <td class="inv-acoes">${i.npc ? `<button class="btn-ok btn-ok-txt" type="button" data-inv-vender="${esc(i.item)}" title="Vendi tudo no NPC: o valor entra no banco">💰 NPC</button>` : ''}${i.zero ? '' : `<button class="btn-mkt" type="button" data-inv-vender-mkt="${esc(i.item)}" title="Vendi no Market: escolha a quantidade e o preço">🛒 Market</button>`}<button class="btn-editar" type="button" data-inv-editar="${esc(i.item)}" title="Corrigir a quantidade">✎</button></td></tr>`).join('')}</table></div>`;
     const detalhe = sel ? `<div class="inv-det">
         <div class="inv-det-cab"><span class="dp-slot t-${tier(sel.un)} grande">${imgDoItem(sel.item, 'dp-img')}</span><div><b>${esc(sel.item)}</b><small class="muted">${fmt(sel.qtd)} unidade${sel.qtd > 1 ? 's' : ''}</small></div><button type="button" class="inv-det-x" data-inv-sel="" aria-label="Fechar">✕</button></div>
         <div class="inv-det-num">
@@ -127,7 +149,7 @@
         <div class="inv-det-bts">${sel.npc ? `<button class="btn-ok btn-ok-txt" type="button" data-inv-vender="${esc(sel.item)}">💰 Vendi no NPC</button>` : ''}<button class="btn-mkt" type="button" data-inv-vender-mkt="${esc(sel.item)}">🛒 Vendi no Market</button><button class="btn" type="button" data-inv-editar="${esc(sel.item)}">✎ Corrigir quantidade</button></div>
       </div>` : `<p class="muted inv-det-vazio">Toque num item do depot para ver o valor, editar o preço de Market ou marcar como vendido.</p>`;
     el.innerHTML = `<div class="inv-grid"><div class="card inv-card">
-      <div class="card-topo"><h2>Meu inventário</h2><span class="muted">${fmt(linhas.length)} itens · ${fmt(totUn)} unidades</span></div>
+      <div class="card-topo"><h2>Meu inventário</h2><span class="muted">${fmt(dono.length)} itens · ${fmt(totUn)} unidades</span></div>
       <div class="inv-kpis">
         <div><span>Vale no NPC</span><b class="pos">${fmt(totVal)}</b><small class="muted">${semNpc ? `${fmt(semNpc)} sem NPC` : 'tudo tem NPC'}</small></div>
         <div><span>Banco</span><b>${fmt(banco)}</b><small class="muted">${moedas(banco)}</small></div>
@@ -174,7 +196,7 @@
     if (e.target.closest('[data-inv-desmarcar]')) { I.marc.clear(); I.qv.clear(); render(); return; }
     const vm = e.target.closest('[data-inv-vender-marc]');
     if (vm) {
-      const sel = I.lista.filter((i) => I.marc.has(i.item) && !i.so_market).map((i) => ({ i, p: melhorPreco(i.item) })).filter((x) => x.p);
+      const sel = (I.linhas || I.lista).filter((i) => I.marc.has(i.item) && !i.so_market).map((i) => ({ i, p: melhorPreco(i.item) })).filter((x) => x.p);
       if (!sel.length) return;
       const total = sel.reduce((t, x) => t + x.p.preco * qv(x.i), 0);
       if (!await confirmar(`Vendeu ${fmt(sel.length)} ite${sel.length > 1 ? 'ns' : 'm'} no NPC?`, `${sel.slice(0, 8).map((x) => `${fmt(qv(x.i))}× ${x.i.item} (${x.p.npc})`).join('\n')}${sel.length > 8 ? `\n… e mais ${fmt(sel.length - 8)}` : ''}\n\nEntra no seu banco: ${fmt(total)} gp.`, { ok: '💰 Vendi tudo' })) return;
@@ -219,7 +241,7 @@
     }
     const vmk = e.target.closest('[data-inv-vender-mkt]');
     if (vmk) {
-      const it = I.lista.find((i) => i.item === vmk.dataset.invVenderMkt); if (!it) return;
+      const it = (I.linhas || I.lista).find((i) => i.item === vmk.dataset.invVenderMkt); if (!it) return;
       const q = await dialogo({ titulo: `🛒 Vendi no Market · ${it.item}`, texto: `Quantas unidades você vendeu? No site estão registradas ${fmt(it.qtd)}, mas pode ser mais.`, ok: 'Continuar',
         campo: { valor: String(it.qtd), placeholder: 'ex: 10' }, validar: (v) => { const n = parseInt(String(v).replace(/\D/g, ''), 10) || 0; return n >= 1 && n <= MAXV ? '' : 'Digite a quantidade (a partir de 1).'; } });
       if (q == null) return;
@@ -241,7 +263,7 @@
     const vs = e.target.closest('[data-inv-vis]'); if (vs) { I.vis = vs.dataset.invVis; I.pag = 1; try { localStorage.setItem('tc_inv_vis', I.vis); } catch { /* ok */ } render(); return; }
     const ed = e.target.closest('[data-inv-editar]');
     if (ed) {
-      const it = I.lista.find((i) => i.item === ed.dataset.invEditar); if (!it) return;
+      const it = (I.linhas || I.lista).find((i) => i.item === ed.dataset.invEditar); if (!it) return;
       const r = await dialogo({ titulo: it.item, texto: 'Quantas unidades você tem de verdade? Use 0 para tirar do inventário.', ok: 'Salvar',
         campo: { valor: String(it.qtd), placeholder: 'ex: 10' }, validar: (v) => (/^\d{1,9}$/.test(String(v).replace(/\D/g, '')) ? '' : 'Digite um número.') });
       if (r == null) return; return ajustar(it.item, Math.min(1e8, parseInt(String(r).replace(/\D/g, ''), 10) || 0));
@@ -259,7 +281,7 @@
     }
     const vd = e.target.closest('[data-inv-vender]');
     if (vd) {
-      const it = I.lista.find((i) => i.item === vd.dataset.invVender), p = it && melhorPreco(it.item); if (!p) return;
+      const it = (I.linhas || I.lista).find((i) => i.item === vd.dataset.invVender), p = it && melhorPreco(it.item); if (!p) return;
       let q;
       {
         const r = await dialogo({ titulo: `💰 Vendi no NPC · ${it.item}`, texto: `Quantas unidades você vendeu para ${p.npc} (${fmt(p.preco)} gp cada)? No site estão registradas ${fmt(it.qtd)}, mas pode ser mais.`, ok: '💰 Vendi',
@@ -281,7 +303,7 @@
     const mk = e.target.dataset?.invMarcar;
     if (mk != null) { if (e.target.checked) I.marc.add(mk); else { I.marc.delete(mk); I.qv.delete(mk); } render(); return; }
     const qn = e.target.dataset?.invQv;
-    if (qn != null) { const it = I.lista.find((i) => i.item === qn); if (it) I.qv.set(qn, Math.min(MAXV, Math.max(1, parseInt(e.target.value, 10) || it.qtd))); render(); return; }
+    if (qn != null) { const it = (I.linhas || I.lista).find((i) => i.item === qn); if (it) I.qv.set(qn, Math.min(MAXV, Math.max(1, parseInt(e.target.value, 10) || it.qtd))); render(); return; }
     if (e.target.matches?.('[data-inv-marcar-pag]')) {
       const tr = [...document.querySelectorAll('#inventario-app [data-inv-marcar]')].map((x) => x.dataset.invMarcar);
       tr.forEach((n) => (e.target.checked ? I.marc.add(n) : I.marc.delete(n))); render(); return;

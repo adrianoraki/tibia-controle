@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.67.0",
+    "data": "2026-11-29T07:55:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Por NPC: todos os itens que ele compra",
+    "texto": "Ao escolher um NPC no filtro “Por NPC” do inventário, aparecem todos os itens que ele compra: primeiro os que você tem (com a quantidade) e depois os que você não tem, com 0. Dá para dar baixa de uma venda também nos itens com 0 (ex.: vendeu 10 Epee que não estavam registrados) e o valor entra no banco."
+  },
+  {
     "versao": "1.66.2",
     "data": "2026-11-29T07:40:00-03:00",
     "tipo": "melhoria",
