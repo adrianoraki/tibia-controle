@@ -92,7 +92,7 @@
     return `<div class="inv-linha-filtros"><div class="inv-mostrar"><label>👁️ Mostrar<select data-inv="cat" aria-label="Mostrar por tipo"><option value="">Tudo (${fmt(linhas.length)})</option>${
       CATS.map(([g, l]) => { const o = l.map(([k, t]) => opc(k, t)).join(''); return o ? `<optgroup label="${g}">${o}</optgroup>` : ''; }).join('')}${opc('outros', 'Outros')}</select></label></div>
       <div class="inv-npcsel"><label>🧑 Por NPC<select data-inv="npc"><option value="">Todos os NPCs</option>${lista.map(([n, x]) => `<option value="${esc(n)}" ${I.npc === n ? 'selected' : ''}>${esc(n)} · ${fmt(x.n)} ite${x.n > 1 ? 'ns' : 'm'}${x.t > 1 ? ` (${fmt(x.t)} tipos)` : ''} · ${fmtC(x.v)}</option>`).join('')}</select></label>
-      ${I.npc ? `<span class="muted">Tudo o que <b>${esc(I.npc)}</b> compra: primeiro os que você tem, depois os com 0.</span> <button type="button" class="link" data-ir="npcs">ver onde ele fica</button>` : semTipo ? '<span class="muted">As categorias estão chegando da TibiaWiki (alguns minutos).</span>' : ''}</div></div>`;
+      ${I.npc ? `<span class="muted">Tudo o que <b>${esc(I.npc)}</b> compra: primeiro os que você tem, depois os com 0.</span> <button type="button" class="link" data-inv-npc-mapa>📍 ver no mapa</button>` : semTipo ? '<span class="muted">As categorias estão chegando da TibiaWiki (alguns minutos).</span>' : ''}</div></div>`;
   }
   function render() {
     const el = $('#inventario-app'); if (!el || !I.lista) return;
@@ -191,6 +191,14 @@
       if (!await confirmar(`Vender ${fmt(its.length)} ite${its.length > 1 ? 'ns' : 'm'} no Market?`, `${its.slice(0, 10).map((i) => i.item).join(', ')}${its.length > 10 ? '…' : ''}\n\nEles saem das contas e listas de NPC (dá para voltar no botão “voltar NPC” de cada um).`, { ok: '🛒 Vendo no Market' })) return;
       for (const i of its) { const { error } = await sb.rpc('inventario_so_market', { p_item: i.item, p_valor: true }); if (!error) { i.so_market = true; I.marc.delete(i.item); I.qv.delete(i.item); } }
       render(); toast(`${fmt(its.length)} ite${its.length > 1 ? 'ns' : 'm'} marcado${its.length > 1 ? 's' : ''} como vendo no Market`); window.dispatchEvent(new Event('inventario-mudou')); return;
+    }
+    if (e.target.closest('[data-inv-npc-mapa]') && I.npc) {
+      // abre o mapa já no NPC (Rashid: só onde está hoje; vários lugares: prefere Thais, Venore, Edron, Yalahar)
+      const { data } = await sb.from('npcs').select('nome,cidade,funcao,x,y,z').eq('nome', I.npc).limit(20);
+      const ls = typeof soRashidHoje === 'function' ? soRashidHoje(data || []) : data || [];
+      const l = ls.filter((x) => x.x && x.y).sort((a, b) => ((CID_PRIO.indexOf(a.cidade) + 1 || 9) - (CID_PRIO.indexOf(b.cidade) + 1 || 9)))[0];
+      if (l && window.abrirMapaNpc) window.abrirMapaNpc(l); else toast('Não achamos a posição desse NPC no mapa.');
+      return;
     }
     if (e.target.closest('[data-inv-mov-mais]')) { I.movTodos = !I.movTodos; render(); return; }
     if (e.target.closest('[data-inv-desmarcar]')) { I.marc.clear(); I.qv.clear(); render(); return; }

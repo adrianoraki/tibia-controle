@@ -375,7 +375,7 @@
   }
   window.abrirMapaNpc = (n) => {
     if (!n) return;
-    if (M.carregado && M.npcs.length) { $('#menu [data-pag=mapa]')?.click(); setTimeout(() => focarNpc(n), 60); return; }
+    if (M.carregado && $("#mp-vista")) { $("#menu [data-pag=mapa]")?.click(); setTimeout(() => focarNpc(n), 60); return; }
     try { sessionStorage.setItem('tc_mapa_npc', JSON.stringify({ nome: String(n.nome).slice(0, 80), x: +n.x, y: +n.y, z: +n.z })); } catch { /* ok */ }
     $('#menu [data-pag=mapa]')?.click();
   };
