@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.66.2",
+    "data": "2026-11-29T07:40:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Vender mais do que está registrado",
+    "texto": "Ao dar baixa de uma venda (NPC ou Market) no inventário, agora dá para informar mais unidades do que o site tinha registrado — por exemplo, itens que você já tinha antes de usar o TibiaHub. O valor inteiro entra no banco e o item no inventário vai a zero."
+  },
+  {
     "versao": "1.66.1",
     "data": "2026-11-28T19:30:00-03:00",
     "tipo": "correcao",

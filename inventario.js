@@ -52,7 +52,8 @@
   const curto = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.', ',')}kk` : n >= 1e4 ? `${Math.round(n / 1e3)}k` : String(n));
 
   // quanto vendeu de cada item marcado (padrão: tudo o que tem); dá para mudar no campo da linha
-  const qv = (i) => Math.min(i.qtd, Math.max(1, I.qv.get(i.item) || i.qtd));
+  const MAXV = 1e7; // pode vender mais do que está registrado (itens que não passaram pelo site); o inventário só vai a zero
+  const qv = (i) => Math.min(MAXV, Math.max(1, I.qv.get(i.item) || i.qtd));
   function barraMarc(linhas, vis) {
     const sel = linhas.filter((i) => I.marc.has(i.item));
     if (!sel.length) return vis.length ? `<div class="inv-marc vazia"><span class="muted">Marque os itens que você vendeu para dar baixa de uma vez (no NPC ou no Market). Ao marcar, dá para mudar quantas unidades de cada um você vendeu.</span><button type="button" class="link" data-inv-marcar-tudo>Marcar todos com NPC (${fmt(vis.filter((i) => i.npc).length)})</button></div>` : '';
@@ -110,7 +111,7 @@
       ${pag.map((i) => `<button type="button" role="option" aria-selected="${I.sel === i.item}" class="dp-slot t-${tier(i.un)}${I.sel === i.item ? ' sel' : ''}" data-inv-sel="${esc(i.item)}" title="${esc(`${i.item} · ${fmt(i.qtd)} un.${i.un ? ` · ${fmt(i.un)} gp cada` : ''}`)}">${imgDoItem(i.item, 'dp-img')}${i.qtd > 1 ? `<span class="inv-qtd">${curto(i.qtd)}</span>` : ''}</button>`).join('')}
       ${Array.from({ length: paginas > 1 && I.pag === paginas ? Math.min(12, tam - pag.length) : Math.max(0, Math.min(tam - pag.length, 24 - pag.length)) }, () => '<span class="dp-slot vazio" aria-hidden="true"></span>').join('')}</div>`;
     const lista = `<div class="tabela-wrap"><table class="inv-tab"><tr class="inv-cab"><th class="inv-ck"><input type="checkbox" data-inv-marcar-pag aria-label="Marcar os itens desta página" ${pag.length && pag.every((i) => I.marc.has(i.item)) ? 'checked' : ''}></th><th>Item</th><th class="num">Qtd</th><th>NPC (un.)</th><th class="num">Total NPC</th><th class="num">Market (un.)</th><th class="num">Total Market</th><th></th></tr>
-        ${pag.map((i) => `<tr class="${I.marc.has(i.item) ? 'marcada' : ''}"><td class="inv-ck"><input type="checkbox" data-inv-marcar="${esc(i.item)}" aria-label="Marcar ${esc(i.item)}" ${I.marc.has(i.item) ? 'checked' : ''}></td><td class="c-item"><span class="item-nome">${imgDoItem(i.item)}${esc(i.item)}</span></td><td class="num c-qtd">${I.marc.has(i.item) ? `<label class="inv-qv" title="Quantas você vendeu"><span class="inv-qv-rot">vendi</span><input type="number" inputmode="numeric" min="1" max="${i.qtd}" value="${qv(i)}" data-inv-qv="${esc(i.item)}" aria-label="Quantas ${esc(i.item)} você vendeu"> <small class="muted">de ${fmt(i.qtd)}</small></label>` : `<b>${fmt(i.qtd)}</b>`}</td>
+        ${pag.map((i) => `<tr class="${I.marc.has(i.item) ? 'marcada' : ''}"><td class="inv-ck"><input type="checkbox" data-inv-marcar="${esc(i.item)}" aria-label="Marcar ${esc(i.item)}" ${I.marc.has(i.item) ? 'checked' : ''}></td><td class="c-item"><span class="item-nome">${imgDoItem(i.item)}${esc(i.item)}</span></td><td class="num c-qtd">${I.marc.has(i.item) ? `<label class="inv-qv" title="Quantas você vendeu"><span class="inv-qv-rot">vendi</span><input type="number" inputmode="numeric" min="1" max="10000000" value="${qv(i)}" data-inv-qv="${esc(i.item)}" aria-label="Quantas ${esc(i.item)} você vendeu"> <small class="muted">de ${fmt(i.qtd)}</small></label>` : `<b>${fmt(i.qtd)}</b>`}</td>
           <td class="muted inv-npc c-npc" data-rot="NPC (un.)" title="${i.npc ? esc(`${i.npc.npc} · ${fmt(i.npc.preco)} gp`) : i.so_market ? 'Você vende este item no Market' : 'Nenhum NPC compra: venda no Market'}">${i.npc ? `${fmt(i.npc.preco)} <small>${esc(i.npc.npc.replace(/\s*\(.*\)$/, ''))}</small><button type="button" class="inv-somkt" data-inv-somkt="${esc(i.item)}" data-v="1" title="Eu vendo este item no Market: tirar dos NPCs">só Market</button>` : i.so_market ? `🛒 Vendo no Market<button type="button" class="inv-somkt" data-inv-somkt="${esc(i.item)}" data-v="0" title="Voltar a mostrar os NPCs que compram">voltar NPC</button>` : 'Market'}</td>
           <td class="num c-tnpc ${i.valor ? 'pos' : 'muted'}" data-rot="Total NPC">${i.valor ? fmt(i.valor) : '—'}</td>
           <td class="num c-mkt" data-rot="Market (un.)"><button type="button" class="inv-mkt${i.manual ? ' manual' : ''}" data-inv-mkt="${esc(i.item)}" title="Clique para editar o preço de Market">${i.mkt ? fmt(i.mkt) : 'definir'}<span aria-hidden="true">✎</span></button></td><td class="num c-tmkt ${i.valorMkt > i.valor ? 'pos' : ''}" data-rot="Total Market">${i.valorMkt ? fmt(i.valorMkt) : '—'}</td>
@@ -219,8 +220,8 @@
     const vmk = e.target.closest('[data-inv-vender-mkt]');
     if (vmk) {
       const it = I.lista.find((i) => i.item === vmk.dataset.invVenderMkt); if (!it) return;
-      const q = await dialogo({ titulo: `🛒 Vendi no Market · ${it.item}`, texto: `Quantas unidades você vendeu? Você tem ${fmt(it.qtd)}.`, ok: 'Continuar',
-        campo: { valor: String(it.qtd), placeholder: 'ex: 10' }, validar: (v) => { const n = parseInt(String(v).replace(/\D/g, ''), 10) || 0; return n >= 1 && n <= it.qtd ? '' : `Digite de 1 a ${fmt(it.qtd)}.`; } });
+      const q = await dialogo({ titulo: `🛒 Vendi no Market · ${it.item}`, texto: `Quantas unidades você vendeu? No site estão registradas ${fmt(it.qtd)}, mas pode ser mais.`, ok: 'Continuar',
+        campo: { valor: String(it.qtd), placeholder: 'ex: 10' }, validar: (v) => { const n = parseInt(String(v).replace(/\D/g, ''), 10) || 0; return n >= 1 && n <= MAXV ? '' : 'Digite a quantidade (a partir de 1).'; } });
       if (q == null) return;
       const qtd = parseInt(String(q).replace(/\D/g, ''), 10);
       const pr = await dialogo({ titulo: `🛒 ${fmt(qtd)}× ${it.item}`, texto: 'Por quanto vendeu cada unidade? Aceita 15k, 1,5kk…', ok: '🛒 Vendi',
@@ -259,13 +260,13 @@
     const vd = e.target.closest('[data-inv-vender]');
     if (vd) {
       const it = I.lista.find((i) => i.item === vd.dataset.invVender), p = it && melhorPreco(it.item); if (!p) return;
-      let q = it.qtd;
-      if (it.qtd > 1) {
-        const r = await dialogo({ titulo: `💰 Vendi no NPC · ${it.item}`, texto: `Quantas unidades você vendeu para ${p.npc} (${fmt(p.preco)} gp cada)? Você tem ${fmt(it.qtd)}.`, ok: '💰 Vendi',
-          campo: { valor: String(it.qtd), placeholder: 'ex: 10' }, validar: (v) => { const n = parseInt(String(v).replace(/\D/g, ''), 10) || 0; return n >= 1 && n <= it.qtd ? '' : `Digite de 1 a ${fmt(it.qtd)}.`; } });
+      let q;
+      {
+        const r = await dialogo({ titulo: `💰 Vendi no NPC · ${it.item}`, texto: `Quantas unidades você vendeu para ${p.npc} (${fmt(p.preco)} gp cada)? No site estão registradas ${fmt(it.qtd)}, mas pode ser mais.`, ok: '💰 Vendi',
+          campo: { valor: String(it.qtd), placeholder: 'ex: 10' }, validar: (v) => { const n = parseInt(String(v).replace(/\D/g, ''), 10) || 0; return n >= 1 && n <= MAXV ? '' : 'Digite a quantidade (a partir de 1).'; } });
         if (r == null) return; q = parseInt(String(r).replace(/\D/g, ''), 10);
       }
-      qtdNpc.set(p.id, q); await venderNpc(p.id, vd, { semConfirmar: it.qtd > 1 }); I.marc.delete(it.item); I.qv.delete(it.item); carregar();
+      qtdNpc.set(p.id, q); await venderNpc(p.id, vd, { semConfirmar: true }); I.marc.delete(it.item); I.qv.delete(it.item); carregar();
     }
   });
   document.addEventListener('submit', async (e) => {
@@ -280,7 +281,7 @@
     const mk = e.target.dataset?.invMarcar;
     if (mk != null) { if (e.target.checked) I.marc.add(mk); else { I.marc.delete(mk); I.qv.delete(mk); } render(); return; }
     const qn = e.target.dataset?.invQv;
-    if (qn != null) { const it = I.lista.find((i) => i.item === qn); if (it) I.qv.set(qn, Math.min(it.qtd, Math.max(1, parseInt(e.target.value, 10) || it.qtd))); render(); return; }
+    if (qn != null) { const it = I.lista.find((i) => i.item === qn); if (it) I.qv.set(qn, Math.min(MAXV, Math.max(1, parseInt(e.target.value, 10) || it.qtd))); render(); return; }
     if (e.target.matches?.('[data-inv-marcar-pag]')) {
       const tr = [...document.querySelectorAll('#inventario-app [data-inv-marcar]')].map((x) => x.dataset.invMarcar);
       tr.forEach((n) => (e.target.checked ? I.marc.add(n) : I.marc.delete(n))); render(); return;
