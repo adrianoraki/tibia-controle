@@ -516,3 +516,52 @@ span.mp-npc-foto{display:grid;place-items:center;font-size:30px}
 /* itens que o NPC compra e você não tem (0) */
 #inventario-app tr.inv-zero td:not(.inv-acoes):not(.inv-ck){opacity:.55}
 #inventario-app .dp-slot.inv-zero{opacity:.45;filter:grayscale(.6)}
+/* ---------- Gem Atelier e Fragment Workshop ---------- */
+.ga .mg-vocs{margin-bottom:12px}
+.ga-topo{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin-bottom:14px}
+.ga-topo>div,.ga-topo>label.mg-lvl-campo{flex:1 1 180px;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--borda);border-radius:12px;background:var(--card2)}
+.ga-topo>div span{font-size:12px;color:var(--muted)}.ga-topo>div b{font-size:18px}
+.ga-filtro{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:13px;color:var(--muted);flex:1 1 180px}
+.ga-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ga-vaso{border:1px solid var(--borda);border-radius:14px;padding:12px;background:var(--card2);display:flex;flex-direction:column;gap:8px;border-top:4px solid var(--qc,#888)}
+.ga-vaso.q-lesser{--qc:#4fa3d9}.ga-vaso.q-regular{--qc:#9b59b6}.ga-vaso.q-greater{--qc:#e0a526}
+.ga-vaso.cheio{box-shadow:0 0 0 1px color-mix(in srgb,var(--qc) 50%,transparent),0 4px 14px color-mix(in srgb,var(--qc) 18%,transparent)}
+.ga-vaso.off{opacity:.55}
+.ga-cab{display:flex;align-items:center;gap:8px}.ga-cab b{flex:1}
+.ga-num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--qc) 25%,transparent)}
+.ga-vaso label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);margin:0}
+.ga-vaso select{width:100%;font-size:13px}
+.ga-tirar{align-self:flex-start;font-size:12px}
+.ga-res{margin-top:16px}.ga-res h3{margin:0 0 6px}
+.fw-tab td select{min-width:64px}
+.fw-tab tr.fw-sec td{font-weight:800;background:var(--card2);font-size:13px}
+.fw-tab tr.fw-usado td:first-child{border-left:3px solid var(--verde,#22c55e)}
+.an-vchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.an-vchip{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--borda);background:var(--card2)}
+.an-vchip.cheio{border-color:#e0a526;background:color-mix(in srgb,#e0a526 15%,transparent)}
+.an-vchip.off{opacity:.5}
+/* ---------- Bênçãos ---------- */
+.bn-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,46%);gap:16px;align-items:start}
+.bn-lista{display:flex;flex-direction:column;gap:10px}
+.bn-lista .mg-tit{margin:8px 0 0}
+.bn-intro h2{margin:0 0 4px}
+.bn-card h3{margin:0 0 8px;font-size:16px}
+.bn-npcs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.bn-npc{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:12px;border:1px solid var(--borda);background:var(--card2);color:inherit;font:inherit;cursor:pointer;text-align:left}
+.bn-npc span{display:flex;flex-direction:column}.bn-npc small{font-size:11.5px;color:var(--muted)}
+.bn-npc.ativo,.bn-npc:hover{border-color:var(--ouro,#f5c542);box-shadow:0 0 0 1px var(--ouro,#f5c542)}
+.bn-foto{width:40px;height:40px;object-fit:contain;image-rendering:pixelated;flex:none}
+span.bn-foto{display:grid;place-items:center;font-size:22px}
+.bn-obs{font-size:13px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--ouro,#f5c542) 12%,transparent);margin:6px 0 0}
+.bn-lado{position:sticky;top:76px;padding:12px}
+.bn-mapa-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.bn-mapa-cab>div:first-child{display:flex;align-items:center;gap:8px}.bn-mapa-cab small{display:block;color:var(--muted);font-size:12px}
+.bn-zoom{display:flex;gap:4px}.bn-zoom button{width:36px;height:36px;border-radius:10px;border:1px solid var(--borda);background:var(--card2);color:inherit;font-size:17px;cursor:pointer}
+.bn-vista{position:relative;height:440px;overflow:hidden;border-radius:12px;background:#000;cursor:grab;touch-action:none;user-select:none}
+.bn-vista.arrastando{cursor:grabbing}
+.bn-img{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:pixelated;max-width:none;pointer-events:none}
+.bn-marca{position:absolute;width:0;height:0;pointer-events:none;z-index:2}
+.bn-marca .bn-foto{position:absolute;left:-26px;bottom:10px;width:52px;height:52px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.9))}
+@media (max-width:900px){.bn-grade{grid-template-columns:1fr}.bn-lado{position:static;order:-1}.bn-vista{height:340px}}
+.ga-topo .ga-filtro{flex:0 1 auto;justify-content:flex-start;padding:10px 12px}
+.ga-filtro input{width:auto!important;margin:0;flex:none}

@@ -151,37 +151,38 @@
     const k = GEMAS.graus[g] || 1, x = fmtP(val * k), mom = g ? ` · +${['', '0,33', '0,66', '1'][g]}% momentum` : '';
     return tp === 'crit' ? `${sp}: +${x}% dano crítico` : tp === 'base' ? `${sp}: +${x}% dano base` : tp === 'heal' ? `${sp}: +${x}% cura base`
       : tp === 'cd' ? `${sp}: −${num(val)}s de recarga${mom}` : tp === 'rev' ? `Revelation Mastery ${sp}: +${num(Math.round(val * k))} pontos`
-      : tp === 'dodge' ? `+${x}% dodge` : tp === 'critx' ? `+${x}% dano crítico (todas)` : tp === 'll' ? `+${x}% life leech` : `+${x}% mana leech`;
+      : tp === 'alvo' ? `${sp}: +${num(val)} alvo` : tp === 'outro' ? sp : tp === 'dodge' ? `+${x}% dodge` : tp === 'critx' ? `+${x}% dano crítico (todas)` : tp === 'll' ? `+${x}% life leech` : `+${x}% mana leech`;
   }
-  // nível de Ressonância de Vaso de cada domínio = fatias "Vaso" cheias nele (0 a 3)
-  function ressonancia(v, t) {
-    const n = [0, 0, 0, 0];
-    RODA_OF.voc[v].forEach(([, c], i) => { if (c === 'V' && t[i] >= RODA_OF.max[i]) n[['TL', 'TR', 'BL', 'BR'].indexOf(RODA_OF.ids[i].slice(1, 3))]++; });
-    return n;
-  }
-  function efeitoGemas(v, t, gemas) {
-    const res = ressonancia(v, t), g = { hp: 0, mana: 0, cap: 0, res: {}, mit: 0, md: 0, ld: 0, dodge: 0, critx: 0, ll: 0, ml: 0, base: {}, crit: {}, heal: {}, rev: {}, bonus: 0, vasos: [] };
-    const B = basicDe(v), SU = supremeDe(v);
-    for (let q = 0; q < 4; q++) {
-      const gm = gemas[q] || {}, qual = Math.max(0, Math.min(3, +gm.q || 0)), nv = res[q], st = { qual, nv, ativos: [] };
-      g.vasos.push(st); if (!qual) continue;
-      if (nv === qual) g.bonus += qual === 3 ? 2 : 1;
-      const usa = (slot, mod, grau, nivel) => { if (!mod) return; const ok = nv >= nivel; st.ativos.push([slot, ok]); if (!ok) return;
-        const k = GEMAS.graus[Math.max(0, Math.min(3, +grau || 0))];
-        if (slot === 's') { const [sp, tp, val] = mod; const x = val * k;
-          if (tp === 'base') g.base[sp] = (g.base[sp] || 0) + x; else if (tp === 'crit') g.crit[sp] = (g.crit[sp] || 0) + x; else if (tp === 'heal') g.heal[sp] = (g.heal[sp] || 0) + x;
-          else if (tp === 'rev') g.rev[sp] = (g.rev[sp] || 0) + Math.round(val * k); else if (tp === 'dodge') g.dodge += x; else if (tp === 'critx') g.critx += x; else if (tp === 'll') g.ll += x; else if (tp === 'ml') g.ml += x;
-          return; }
-        const ef = mod[3];
+  // vasos abertos = fatias Gem Vessel cheias (0 a 8), na ordem de GEMAS.vasos
+  const vasosAbertos = (v, t) => RODA_OF.voc[v].reduce((n, [, c], i) => n + (c === 'V' && t[i] >= RODA_OF.max[i] ? 1 : 0), 0);
+  // gemas salvas: d.gemas[v] = 8 × [mod 1, mod 2, id do supreme]; graus (Fragment Workshop): d.graus[v] = { chave do mod | 's' + id: 0–3 }
+  const gemasDe = (v) => { const a = ler().gemas?.[v]; return Array.isArray(a) && a.every((x) => Array.isArray(x) || x == null) ? a : []; };
+  const grausDe = (v) => { const g = ler().graus?.[v]; return g && typeof g === 'object' ? g : {}; };
+  function efeitoGemas(v, t, _old, abertosForcado) {
+    const abertos = abertosForcado ?? vasosAbertos(v, t), gemas = gemasDe(v), graus = grausDe(v);
+    const g = { hp: 0, mana: 0, cap: 0, res: {}, mit: 0, md: 0, ld: 0, dodge: 0, critx: 0, ll: 0, ml: 0, base: {}, crit: {}, heal: {}, rev: {}, bonus: 0, vasos: [], abertos };
+    const B = basicDe(v), SU = supremeDe(v), NQ = { lesser: 1, regular: 2, greater: 3 };
+    // Fragment Workshop: cada grau subido dá +5 de vida, mana e capacidade (conta uma vez por mod, não por gema)
+    const subidas = Object.values(graus).reduce((s2, x) => s2 + Math.max(0, Math.min(3, +x || 0)), 0);
+    g.hp += subidas * GEMAS.fragBonus; g.mana += subidas * GEMAS.fragBonus; g.cap += subidas * GEMAS.fragBonus;
+    GEMAS.vasos.forEach((qual, i) => {
+      const gm = gemas[i] || [], aberto = i < abertos, nq = NQ[qual], cheio = aberto && (gm[0] || gm[1] || gm[2] != null);
+      g.vasos.push({ qual, aberto, cheio });
+      if (!aberto) return;
+      const grau = (k) => GEMAS.graus[Math.max(0, Math.min(3, +graus[k] || 0))];
+      const usaB = (chave) => { const mod = B.find((b) => b[0] === chave); if (!mod) return; const k = grau(chave), ef = mod[3];
         g.hp += Math.round((ef.hp || 0) * k); g.mana += Math.round((ef.mana || 0) * k); g.cap += Math.round((ef.cap || 0) * k);
         g.mit += (ef.mit || 0) * k; g.md += (ef.md || 0) * k; g.ld += (ef.ld || 0) * k;
         for (const [e, x] of Object.entries(ef.res || {})) g.res[e] = (g.res[e] || 0) + x * k;
-        for (const [e, x] of Object.entries(ef.neg || {})) g.res[e] = (g.res[e] || 0) + x;
-      };
-      usa('1', B.find((b) => b[0] === gm.m1), gm.g1, 1);
-      if (qual >= 2) usa('2', B.find((b) => b[0] === gm.m2), gm.g2, 2);
-      if (qual >= 3) usa('s', SU[+gm.s] !== undefined && gm.s !== '' && gm.s != null ? SU[+gm.s] : null, gm.gs, 3);
-    }
+        for (const [e, x] of Object.entries(ef.neg || {})) g.res[e] = (g.res[e] || 0) + x; };
+      if (gm[0]) usaB(gm[0]);
+      if (nq >= 2 && gm[1]) usaB(gm[1]);
+      if (nq >= 3 && gm[2] != null && gm[2] !== '') { const mod = SU.find((x) => x[3] === +gm[2]); if (mod) { const [sp, tp, val] = mod, x = val * grau('s' + mod[3]);
+        if (tp === 'base') g.base[sp] = (g.base[sp] || 0) + x; else if (tp === 'crit') g.crit[sp] = (g.crit[sp] || 0) + x; else if (tp === 'heal') g.heal[sp] = (g.heal[sp] || 0) + x;
+        else if (tp === 'rev') g.rev[sp] = (g.rev[sp] || 0) + Math.round(x); else if (tp === 'dodge') g.dodge += x; else if (tp === 'critx') g.critx += x; else if (tp === 'll') g.ll += x; else if (tp === 'ml') g.ml += x; } }
+    });
+    // resistência elemental total das gemas: no máximo 30% por elemento
+    for (const e of Object.keys(g.res)) g.res[e] = Math.min(GEMAS.resCap, g.res[e]);
     return g;
   }
 
@@ -358,74 +359,6 @@
   }
 
 
-  // ---------- plano de gemas (mini IA): onde pôr cada gema, quais fatias encher e o que pegar depois ----------
-  const RQG = ['TL', 'TR', 'BL', 'BR'], CACHE_RES = {};
-  const viz6 = (i) => { const l = Math.floor(i / 6), c = i % 6; return [[l - 1, c], [l + 1, c], [l, c - 1], [l, c + 1]].filter(([a, b]) => a >= 0 && a < 6 && b >= 0 && b < 6).map(([a, b]) => a * 6 + b); };
-  // para cada domínio: o caminho mais barato (saindo do zero) até 1, 2 e 3 vasos cheios, respeitando a regra de liberar pela vizinha cheia
-  function caminhosVaso(v) {
-    if (CACHE_RES[v]) return CACHE_RES[v];
-    const out = RQG.map((q) => {
-      const idx = RODA_OF.ids.map((id, i) => (id.slice(1, 3) === q ? i : -1)).filter((i) => i >= 0), centro = RODA_OF.ids.indexOf(`Q${q}0`), melhor = [{ custo: 0, fat: [] }, null, null, null];
-      for (let m = 1; m < 512; m++) {
-        const sel = idx.filter((_, b) => m & (1 << b)), cheio = new Set(), ordem = [];
-        let mudou = true;
-        while (mudou) { mudou = false; for (const i of sel) if (!cheio.has(i) && (i === centro || viz6(i).some((j) => cheio.has(j)))) { cheio.add(i); ordem.push(i); mudou = true; } }
-        if (cheio.size !== sel.length) continue;
-        const k = sel.filter((i) => RODA_OF.voc[v][i][1] === 'V').length, custo = sel.reduce((t, i) => t + RODA_OF.max[i], 0);
-        if (k && (!melhor[k] || custo < melhor[k].custo)) melhor[k] = { custo, fat: ordem };
-      }
-      for (let k = 2; k >= 1; k--) if (melhor[k + 1] && (!melhor[k] || melhor[k + 1].custo < melhor[k].custo)) melhor[k] = melhor[k + 1];
-      return melhor;
-    });
-    return (CACHE_RES[v] = out);
-  }
-  function planoGemas(ctx, r, ganhos) {
-    const { v, sit } = ctx, cam = caminhosVaso(v), pts = ctx.total, NOTA = [0, 3, 5, 10];
-    const rev = RODA_OF.cantos[v][0] === 0 ? 0 : -1; // o domínio ↖ (Gift of Life, sobrevivência) leva uma leve preferência
-    let best = null;
-    for (let c = 0; c < 256; c++) {
-      const ks = [c & 3, (c >> 2) & 3, (c >> 4) & 3, (c >> 6) & 3];
-      if (ks.some((k, q) => k && !cam[q][k])) continue;
-      const custo = ks.reduce((t, k, q) => t + (k ? cam[q][k].custo : 0), 0);
-      if (custo > pts) continue;
-      const nota = ks.reduce((t, k) => t + NOTA[k], 0) * 1000 - custo + (rev === 0 ? ks[0] * 5 : 0) + ks.reduce((t, k, q) => t + (k ? (ctx.a[ctx.nomes[q]] || 0) / 100 : 0), 0);
-      if (!best || nota > best.nota) best = { ks, custo, nota };
-    }
-    const m1 = sit === 'boss' ? 'mit' : MAGO(v) ? 'mana' : 'hp', m2 = 'r_physical', sup = ganhos[0] ? ganhos[0][0] : supremeDe(v).findIndex((x) => x[1] === 'rev' && x[0] === ctx.nomes[0]);
-    const gemas = (best?.ks || [0, 0, 0, 0]).map((k) => (k ? { q: k, m1, ...(k >= 2 ? { m2 } : {}), ...(k >= 3 && sup >= 0 ? { s: sup } : {}) } : {}));
-    const res3 = Math.min(...cam.map((x) => (x[3] ? x[3].custo : 1e9)));
-    A.ultPlano = gemas;
-    return { ...(best || { ks: [0, 0, 0, 0], custo: 0 }), gemas, m1, m2, sup, res3, cam };
-  }
-  function blocoPlano(ctx, r, ganhos) {
-    const { v, lvl } = ctx, P = planoGemas(ctx, r, ganhos), B = basicDe(v), SU = supremeDe(v);
-    const nomeMod = (k) => B.find((b) => b[0] === k)?.[1] || k, fat = (i) => `<button type="button" class="link" data-an-ir="${i}">${esc(RODA_OF.medios[RODA_OF.voc[v][i][2]]?.[0] || 'Fatia')}</button> <small class="muted">(${num(RODA_OF.max[i])})</small>`;
-    const SETA = ['↖', '↗', '↙', '↘'];
-    if (!P.ks.some(Boolean)) return `<div class="an-gsug"><b>🧠 Plano de gemas para você</b><p class="muted">Com ${num(ctx.total)} pontos ainda não dá para encher uma fatia Vaso. Cada domínio pede pelo menos ${num(Math.min(...P.cam.map((x) => x[1]?.custo || 1e9)))} pontos.</p></div>`;
-    const linhas = P.ks.map((k, q) => {
-      if (!k) return '';
-      const c = P.cam[q][k], gm = P.gemas[q];
-      return `<li><b>${SETA[q]} ${esc(ctx.nomes[q])}: gema ${QUAL[k]}</b> <span class="pos">+${k === 3 ? 2 : 1} de dano e cura</span><br>
-        <small>Mods: 1º <b>${esc(nomeMod(gm.m1))}</b>${k >= 2 ? ` · 2º <b>resistência</b> do elemento que mais te machuca (na dúvida, ${esc(nomeMod(gm.m2))})` : ''}${k >= 3 && gm.s != null && SU[gm.s] ? ` · supreme <b>${esc(rotSupreme(SU[gm.s], 0))}</b>` : ''}</small><br>
-        <small>Encha nesta ordem (${num(c.custo)} pontos, ressonância ${k}): ${c.fat.map(fat).join(' → ')}</small></li>`;
-    }).join('');
-    const sobra = ctx.total - P.custo, faltaG = P.res3 - ctx.total, temG = P.ks.includes(3);
-    const semCrit = !r.crit && SU.some((x) => x[1] === 'crit');
-    const futuro = temG ? '' : `<li>🔮 <b>Depois:</b> uma <b>Greater</b> com supreme pede ressonância 3, que custa no mínimo <b>${num(P.res3)}</b> pontos num domínio só${faltaG > 0 ? ` (faltam ~${num(faltaG)}, perto do level ${num(lvl + faltaG)})` : ''}. ${ganhos.length ? `No seu set, o supreme que mais rende é <b>${esc(rotSupreme(ganhos[0][1], 0))}</b> (até ${esc(rotSupreme(ganhos[0][1], 3).split(': ')[1] || '')} no grau IV).` : ''}</li>`;
-    const custoIV = GEMAS.custo.slice(1).reduce((t, x) => [t[0] + x[0], t[1] + x[1]], [0, 0]);
-    const ganhoIV = { hp: ['vida', 300], mana: ['mana', 300], mit: ['% de mitigação', 0] }[P.m1];
-    return `<div class="an-gsug"><b>🧠 Plano de gemas para você</b> <small class="muted">(${num(ctx.total)} pontos da roda · ${esc(ctx.sit === 'boss' ? 'boss' : ctx.sit === 'time' ? 'time' : 'solo')})</small>
-      <ul>${linhas}
-        <li>Total: <b>${num(P.custo)}</b> pontos nessas fatias${sobra > 0 ? `; sobram ${num(sobra)} para as melhorias de magia` : ''}. Os pontos continuam contando para as Revelation Perks do domínio.</li>
-        ${futuro}
-        ${semCrit ? '<li>🚫 <b>Evite os supreme de dano crítico</b>: você não tem Strike nos imbuements, então não tem chance de crítico e esses mods não fazem nada. Com Strike, eles passam a valer.</li>' : ''}
-        <li>⬆️ <b>Grau:</b> comece no I e suba primeiro o 1º mod (${esc(nomeMod(P.m1))})${ganhoIV && ganhoIV[1] ? `: do I para o IV são +${num(ganhoIV[1] * 0.5)} de ${ganhoIV[0]}` : ''}. Até o IV: ${num(custoIV[0])} fragmentos e ${num(custoIV[1] / 1e6)}kk por mod; cada mod no IV dá +1 ponto na roda.</li>
-      </ul>
-      <div class="an-ctl"><button type="button" class="btn primario" data-an-gplano="1">💎 Usar estas gemas no cálculo</button><small class="muted">As gemas só ligam com as fatias Vaso cheias: monte a roda no modo Manual.</small></div>
-    </div>`;
-  }
-  // quadro das gemas: um vaso por domínio, com a ressonância que a roda analisada dá
-  const COR_DOM = ['#94c412', '#ef1a38', '#18cd8f', '#e618da'];
   // simulador de troca: a mesma ficha com outra peça num slot; mostra quanto muda o dano do combo, a defesa e as proteções
   function cartaoSimulador(ctx, r, magias) {
     const { v, lvl } = ctx, me = r.me, sim = A.sim || {}, slot = SLOTS.some(([s]) => s === sim.s) ? sim.s : 'arma';
@@ -466,23 +399,10 @@
         <div><small class="muted">Peso no lucro</small><b class="${pct == null ? '' : pct > 40 ? 'neg' : pct > 20 ? '' : 'pos'}">${pct != null ? `${pct}%` : '—'}</b></div></div>
       <p class="muted an-obs">${falta ? `${falta} imbuement${falta > 1 ? 's' : ''} sem preço. ` : ''}O custo usa os preços que você anotou em <button type="button" class="link" data-ir="ferramentas">Calculadoras ➜ Imbuements</button> (o mais barato entre materiais e Gold Tokens, mais a taxa do shrine). O lucro/h das hunts já desconta os supplies; os imbuements são um gasto à parte.</p></section>`;
   }
+  // ---------- gemas (Winter Update 2026): 8 vasos abertos pelas fatias Gem Vessel; editados no Gem Atelier ----------
   function cartaoGemas(v, ctx, r, me, magias) {
-    const B = basicDe(v), SU = supremeDe(v), g = r.gem;
-    const opt = (lista, sel, rot) => lista.map((b) => `<option value="${esc(b[0])}" ${sel === b[0] ? 'selected' : ''}>${esc(rot(b))}</option>`).join('');
-    const grau = (q, k, val) => `<select class="an-gg" data-an-gg="${q}:${k}" aria-label="Grau">${ROMANO_G.map((x, i) => `<option value="${i}" ${(+val || 0) === i ? 'selected' : ''}>${x}</option>`).join('')}</select>`;
-    const vasos = ctx.nomes.map((nome, q) => {
-      const gm = me.gemas[q] || {}, st = g.vasos[q], qual = st.qual, liga = (k) => st.nv >= k;
-      const linha = (k, html) => `<div class="an-gl ${liga(k) ? '' : 'off'}">${html}${liga(k) ? '' : `<small class="muted">🔒 ressonância ${k}</small>`}</div>`;
-      return `<div class="an-vaso" style="--c:${COR_DOM[q]}">
-        <div class="an-vaso-cab"><b>${esc(nome)}</b><span class="an-ress" title="Ressonância de Vaso: fatias Vaso cheias neste domínio">${[1, 2, 3].map((k) => `<i class="${st.nv >= k ? 'on' : ''}"></i>`).join('')}<small>${st.nv}/3</small></span></div>
-        <div class="an-gq" role="radiogroup" aria-label="Tamanho da gema">${QUAL.map((t, i) => `<button type="button" role="radio" aria-checked="${qual === i}" class="${qual === i ? 'ativo' : ''}" data-an-gq="${q}:${i}">${i ? '💎'.repeat(1) + ' ' : ''}${t}</button>`).join('')}</div>
-        ${qual >= 1 ? linha(1, `<select data-an-gm="${q}:m1" aria-label="1º mod"><option value="">— 1º mod —</option>${opt(B.filter((b) => b[2][0]), gm.m1, (b) => rotBasic(b[3], +gm.g1 || 0))}</select>${grau(q, 'g1', gm.g1)}`) : ''}
-        ${qual >= 2 ? linha(2, `<select data-an-gm="${q}:m2" aria-label="2º mod"><option value="">— 2º mod (resistência) —</option>${opt(B.filter((b) => b[2][1]), gm.m2, (b) => rotBasic(b[3], +gm.g2 || 0))}</select>${grau(q, 'g2', gm.g2)}`) : ''}
-        ${qual >= 3 ? linha(3, `<select data-an-gm="${q}:s" aria-label="Supreme mod"><option value="">— supreme mod —</option>${SU.map((x, i) => `<option value="${i}" ${String(gm.s) === String(i) ? 'selected' : ''}>${esc(rotSupreme(x, +gm.gs || 0))}</option>`).join('')}</select>${grau(q, 'gs', gm.gs)}`) : ''}
-        ${qual ? `<small class="${st.nv === qual ? 'pos' : 'muted'}">${st.nv === qual ? `✔ ressonância bate com a ${QUAL[qual]}: +${qual === 3 ? 2 : 1} de dano e cura` : `ressonância ${st.nv} · ${QUAL[qual]} pede ${qual} para o bônus de +${qual === 3 ? 2 : 1}`}</small>` : ''}
-      </div>`;
-    }).join('');
-    // sugestões: supreme que mais aumenta o dano médio do seu combo
+    const SU = supremeDe(v), g = r.gem;
+    // sugestões: supreme que mais aumenta o dano médio do seu combo (no grau IV)
     const ataque = magias.filter((x) => x.est);
     const ganhos = SU.map((x, i) => {
       if (!['base', 'crit', 'critx'].includes(x[1])) return null;
@@ -490,21 +410,18 @@
       const d = ataque.reduce((t, y) => { const e = estimar(v, y.m, r, me, 0, false, extra); return t + (e ? e.medio - y.est.medio : 0); }, 0);
       return d > 0 ? [i, x, d] : null;
     }).filter(Boolean).sort((a, b) => b[2] - a[2]).slice(0, 3);
-    const tot = [g.hp && `+${num(g.hp)} vida`, g.mana && `+${num(g.mana)} mana`, g.cap && `+${num(g.cap)} cap`, g.mit && `+${fmtP(g.mit)}% mitigação`,
+    const tot = [g.hp && `+${num(g.hp)} vida`, g.mana && `+${num(g.mana)} mana`, g.cap && `+${num(g.cap)} cap`, g.mit && `multiplicador de mitigação +${fmtP(g.mit)}%`,
       ...Object.entries(g.res).filter(([, x]) => x).map(([e, x]) => `${x > 0 ? '+' : ''}${fmtP(x)}% ${EL_PT[e]}`), g.dodge && `+${fmtP(g.dodge)}% dodge`, g.critx && `+${fmtP(g.critx)}% dano crítico`,
       g.ll && `+${fmtP(g.ll)}% life leech`, g.ml && `+${fmtP(g.ml)}% mana leech`, ...Object.entries(g.base).map(([sp, x]) => `${sp} +${fmtP(x)}% base`), ...Object.entries(g.crit).map(([sp, x]) => `${sp} +${fmtP(x)}% crítico`),
-      ...Object.entries(g.rev).map(([sp, x]) => `${sp} +${num(x)} pts`), g.bonus && `+${g.bonus} dano/cura (ressonância)`].filter(Boolean);
-        return `<section class="an-card">
+      ...Object.entries(g.rev).map(([sp, x]) => `${sp} +${num(x)} pts`)].filter(Boolean);
+    const chips = GEMAS.vasos.map((q, i) => { const st = g.vasos[i]; return `<span class="an-vchip ${st.aberto ? (st.cheio ? 'cheio' : '') : 'off'}" title="${st.aberto ? (st.cheio ? 'Com gema' : 'Vazio') : 'Fechado: encha mais uma fatia Gem Vessel'}">${i + 1}. ${q[0].toUpperCase() + q.slice(1)}${st.cheio ? ' 💎' : st.aberto ? '' : ' 🔒'}</span>`; }).join('');
+    return `<section class="an-card">
       <h3>💎 Gemas da roda</h3>
-      <p class="muted an-obs">Cada canto da roda tem um vaso. A Lesser dá 1 mod, a Regular 2 e a Greater 2 + 1 supreme. Cada mod só liga com a Ressonância de Vaso do domínio (as fatias Vaso cheias: 1 ➜ 1º mod, 2 ➜ 2º, 3 ➜ supreme).</p>
-      <div class="an-vasos">${vasos}</div>
-      ${tot.length ? `<p class="an-gtot"><b>Suas gemas dão:</b> ${tot.map((x) => `<span class="an-res">${esc(x)}</span>`).join('')}</p>` : ''}
-      ${blocoPlano(ctx, r, ganhos)}
-      ${ganhos.length > 1 ? `<details class="an-cal"><summary>📊 Supreme mods comparados no seu combo</summary><ul class="an-dicas">${ganhos.map(([, x, d]) => `<li><p><b>${esc(rotSupreme(x, 3))}</b> (grau IV) <span class="pos">+${num(d / Math.max(1, ataque.length))} por hit</span></p></li>`).join('')}</ul></details>` : ''}
-      <details class="an-cal"><summary>📈 Graus e custo para melhorar (Fragment Workshop)</summary>
-        <div class="tabela-wrap"><table class="an-tab"><tr><th>Grau</th><th>Bônus</th><th>Fragmentos</th><th>Gold (basic)</th><th>Gold (supreme)</th></tr>
-        ${[0, 1, 2, 3].map((i) => `<tr><td>${ROMANO_G[i]}</td><td>×${String(GEMAS.graus[i]).replace('.', ',')}</td><td>${GEMAS.custo[i] ? num(GEMAS.custo[i][0]) : '—'}</td><td>${GEMAS.custo[i] ? `${num(GEMAS.custo[i][1] / 1e6, 1)}kk` : '—'}</td><td>${GEMAS.custo[i] ? `${num(GEMAS.custo[i][2] / 1e6, 1)}kk` : '—'}</td></tr>`).join('')}</table></div>
-        <p class="muted an-obs">Cada mod levado ao grau IV também dá +1 ponto de promoção na roda. Valores das gemas: TibiaWiki (CC BY-SA).</p></details>
+      <p class="muted an-obs">A roda analisada abre <b>${g.abertos} de 8</b> vasos (cada fatia Gem Vessel cheia abre o próximo e dá +1 de dano e cura). Monte e troque as gemas no Gem Atelier; os graus dos mods ficam no Fragment Workshop.</p>
+      <div class="an-vchips">${chips}</div>
+      ${tot.length ? `<p class="an-gtot"><b>Suas gemas dão:</b> ${tot.map((x) => `<span class="an-res">${esc(x)}</span>`).join('')}</p>` : '<p class="muted">Nenhuma gema montada ainda.</p>'}
+      ${ganhos.length ? `<details class="an-cal" open><summary>📊 Supreme mods que mais rendem no seu combo</summary><ul class="an-dicas">${ganhos.map(([, x, d]) => `<li><p><b>${esc(rotSupreme(x, 3))}</b> (grau IV) <span class="pos">+${num(d / Math.max(1, ataque.length))} por hit</span></p></li>`).join('')}</ul></details>` : ''}
+      <div class="an-ctl"><button type="button" class="btn primario" data-ir="atelier">💎 Abrir o Gem Atelier</button><button type="button" class="btn" data-ir="fragmentos">🔨 Fragment Workshop</button></div>
     </section>`;
   }
   const M_TXT = (ctx) => (ctx.manual ? 'que você montou' : 'recomendada');
@@ -688,13 +605,6 @@
     if (!dentro(e) || !A.ctxVoc) return;
     const sm = e.target.closest?.('[data-an-sim]'); if (sm) { A.sim = { ...(A.sim || {}), [sm.dataset.anSim]: String(sm.value).slice(0, 80) }; if (sm.dataset.anSim === 's') A.sim.i = ''; document.dispatchEvent(new Event('mg-render')); return; }
     const v = A.ctxVoc, el = e.target;
-    const gm = el.dataset.anGm, gg = el.dataset.anGg;
-    if (gm || gg) {
-      const [q, campo] = (gm || gg).split(':'), qi = Math.max(0, Math.min(3, +q || 0));
-      if (!['m1', 'm2', 's', 'g1', 'g2', 'gs'].includes(campo)) return;
-      const val = gg ? Math.max(0, Math.min(3, +el.value || 0)) : String(el.value).slice(0, 40);
-      mexer((d) => { d.gemas = d.gemas || {}; const arr = (d.gemas[v] = Array.isArray(d.gemas[v]) ? d.gemas[v] : [{}, {}, {}, {}]); while (arr.length < 4) arr.push({}); arr[qi] = { ...(arr[qi] || {}), [campo]: val }; }, v); return;
-    }
     if (el.matches('[data-an-cmp]')) { const val = ['nada', 'rec', 'salva'].includes(el.value) ? el.value : 'nada'; mexer((d) => { d.cmp = d.cmp || {}; d.cmp[v] = val; }, v); return; }
     if (['sk', 'ml', 'atk'].includes(el.dataset.an)) { const n = Math.max(0, Math.min(300, parseInt(el.value, 10) || 0)); mexer((d) => { d[el.dataset.an][v] = n || undefined; }, v); return; }
     if (el.dataset.anBusca) { // saiu do campo: aceita se o nome digitado for exatamente um item (sem diferenciar maiúsculas)
@@ -736,10 +646,6 @@
     const lp = e.target.closest?.('#magias-app [data-an-limpar]'); if (lp) { escolherItem(lp.dataset.anLimpar, ''); return; }
     const tp = e.target.closest?.('#magias-app [data-an-tipo]');
     if (tp && A.ctxVoc) { const v = A.ctxVoc; mexer((d) => { const cur = d.set[v].arma || {}; d.set[v].arma = cur.t === tp.dataset.anTipo ? cur : { t: tp.dataset.anTipo }; }, v); return; }
-    const gp = e.target.closest?.('#magias-app [data-an-gplano]');
-    if (gp && A.ctxVoc && A.ultPlano) { const v = A.ctxVoc, pl = A.ultPlano; mexer((d) => { d.gemas = d.gemas || {}; d.gemas[v] = pl.map((x) => ({ ...x })); }, v); toast('Gemas do plano colocadas no cálculo.'); return; }
-    const gq = e.target.closest?.('#magias-app [data-an-gq]');
-    if (gq && A.ctxVoc) { const v = A.ctxVoc, [q, n] = gq.dataset.anGq.split(':').map((x) => Math.max(0, Math.min(3, +x || 0))); mexer((d) => { d.gemas = d.gemas || {}; const arr = (d.gemas[v] = Array.isArray(d.gemas[v]) ? d.gemas[v] : [{}, {}, {}, {}]); while (arr.length < 4) arr.push({}); arr[q] = { ...(arr[q] || {}), q: n }; }, v); return; }
     const ed = e.target.closest?.('#magias-app [data-an-ed]'); if (ed) { A.ed = ed.dataset.anEd; document.dispatchEvent(new Event('mg-render')); return; }
     if (e.target.closest?.('#magias-app [data-an-salvar-roda]') && A.ult) { const v = A.ult.v, t = A.ult.t.map((x) => Math.max(0, Math.min(200, Math.round(+x || 0)))); mexer((d) => { d.rodas = d.rodas || {}; d.rodas[v] = t; d.cmp = d.cmp || {}; d.cmp[v] = 'salva'; }, v); toast('Roda salva: agora as próximas mudanças são comparadas com ela.'); return; }
     const hs = e.target.closest?.('#magias-app [data-an-hs]'); if (hs) { buscarHS(hs); return; }
@@ -755,5 +661,9 @@
     toast(`Calibrado: a estimativa agora usa ×${f.toFixed(2).replace('.', ',')}.`);
   });
   document.addEventListener('toggle', (e) => { if (e.target.classList?.contains('an-equip')) A.fechado = !e.target.open; }, true);
-  window.ANALISTA = { html(ctx) { A.ctxVoc = ctx.v; A.ctxLvl = ctx.lvl; return html(ctx); } };
+  window.ANALISTA = { html(ctx) { A.ctxVoc = ctx.v; A.ctxLvl = ctx.lvl; return html(ctx); },
+    // usado pelo Gem Atelier e pelo Fragment Workshop (mesmo lugar salvo no perfil)
+    gemasDe, grausDe, basicDe, supremeDe, rotBasic, rotSupreme, efeito: (v, abertos) => efeitoGemas(v, null, null, abertos),
+    salvarGemas: (v, arr) => mexer((d) => { d.gemas = d.gemas || {}; d.gemas[v] = arr; }, v),
+    salvarGraus: (v, obj) => mexer((d) => { d.graus = d.graus || {}; d.graus[v] = obj; }, v) };
 })();

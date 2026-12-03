@@ -70,7 +70,7 @@
         <div class="cm-doms">${dom.map((p, q) => `<div class="cm-dom"><span>${SETA[q]} ${esc(nomes[q])}</span><div class="cm-dom-b"><i style="width:${(p / tot) * 100}%"></i></div><b>${fmt(Math.round(p))} pts</b>
           <small class="muted">gema ${r.gemas && r.gemas[q] != null ? `${QN[Math.round(r.gemas[q])]} (média ${num(+r.gemas[q], 1)})` : '—'}</small></div>`).join('')}</div>
         ${fortes.length ? `<p class="muted">Fatias que quase todo mundo enche: ${[...new Set(fortes)].map((n) => `<b>${esc(n)}</b>`).join(', ')}.</p>` : ''}
-        <p class="dica">Quer comparar com a sua? Abra <button type="button" class="link" data-ir="magias">Magias ➜ Roda ➜ 🔮 Oráculo IA</button> e salve a sua roda.</p>`;
+        <p class="dica">Quer comparar com a sua? Abra <button type="button" class="link" data-ir="roda">Roda do Destino ➜ 🔮 Oráculo IA</button> e salve a sua roda.</p>`;
     }
     return `<div class="card"><div class="cm-cab"><h3>☸️ Builds que a comunidade usa</h3>${filtros(true, false)}</div>${corpo}</div>`;
   }

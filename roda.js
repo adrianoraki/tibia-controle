@@ -1,14 +1,14 @@
 // TibiaHub — dados da Roda do Destino (Wheel of Destiny).
 // Fonte: planejador oficial em www.tibia.com (CipSoft) — posição de cada fatia, perks, valores e imagens.
-// Textos em português escritos pelo TibiaHub. Revisar quando sair o Winter Update.
+// Textos em português escritos pelo TibiaHub. Atualizado com o Winter Update 2026 (8 Gem Vessels e Revelation Mastery).
 // Grade 6x6 (3x3 por domínio), na ordem de leitura: linha 0 = topo. Domínios: TL ↖, TR ↗, BL ↙, BR ↘.
 const RODA_OF = {
   img: 'https://static.tibia.com/images/community/wheelofdestiny/',
   ids: ["QTL8","QTL7","QTL6","QTR6","QTR7","QTR8","QTL5","QTL4","QTL3","QTR3","QTR4","QTR5","QTL2","QTL1","QTL0","QTR0","QTR1","QTR2","QBL2","QBL1","QBL0","QBR0","QBR1","QBR2","QBL5","QBL4","QBL3","QBR3","QBR4","QBR5","QBL8","QBL7","QBL6","QBR6","QBR7","QBR8"],
   max: [200,150,100,100,150,200,150,100,75,75,100,150,100,75,50,50,75,100,100,75,50,50,75,100,150,100,75,75,100,150,200,150,100,100,150,200],
   geo: [[4,195,255],[3,225,255],[2,240,270],[2,270,300],[3,285,315],[4,285,345],[3,195,225],[2,210,240],[1,225,270],[1,270,315],[2,300,330],[3,315,345],[2,180,210],[1,180,225],[0,180,270],[0,270,360],[1,315,360],[2,330,360],[2,150,180],[1,135,180],[0,90,180],[0,0,90],[1,0,45],[2,0,30],[3,135,165],[2,120,150],[1,90,135],[1,45,90],[2,30,60],[3,15,45],[4,105,165],[3,105,135],[2,90,120],[2,60,90],[3,45,75],[4,15,75]], // [anel 0–4, ângulo inicial, ângulo final] (graus, sentido horário a partir da direita)
-  // por vocação, na ordem da grade: [dedicação (0 vida, 1 mana, 2 vida+mana, 3 capacidade, 4 mitigação), tipo (U única, S skill, L leech, A melhoria, V vaso), id do perk, valor]
-  voc: {"knight":[[2,"U",8,1],[4,"L",5,25],[0,"V",37,0],[1,"S",7,1],[0,"V",38,0],[2,"A",12,0],[4,"V",37,0],[0,"A",14,0],[1,"L",6,75],[3,"V",38,0],[1,"A",13,0],[0,"L",5,25],[0,"A",11,0],[1,"S",7,1],[3,"V",37,0],[4,"A",10,0],[3,"L",6,75],[1,"V",38,0],[4,"V",39,0],[0,"L",5,25],[1,"A",12,0],[0,"V",40,0],[4,"S",7,1],[3,"A",14,0],[3,"L",6,75],[4,"A",13,0],[0,"V",39,0],[4,"L",5,25],[3,"A",11,0],[1,"V",40,0],[2,"A",10,0],[3,"V",39,0],[4,"S",7,1],[3,"V",40,0],[1,"L",6,75],[2,"U",9,1]],"paladin":[[2,"U",17,1],[4,"L",5,25],[0,"V",37,0],[1,"S",15,1],[0,"V",38,0],[2,"A",22,0],[4,"V",37,0],[0,"A",21,0],[1,"L",6,75],[3,"V",38,0],[1,"A",20,0],[0,"L",5,25],[0,"A",19,0],[1,"S",15,1],[3,"V",37,0],[4,"A",18,0],[3,"L",6,75],[1,"V",38,0],[4,"V",39,0],[0,"L",5,25],[1,"A",22,0],[0,"V",40,0],[4,"S",15,1],[3,"A",21,0],[3,"L",6,75],[4,"A",20,0],[0,"V",39,0],[4,"L",5,25],[3,"A",19,0],[1,"V",40,0],[2,"A",18,0],[3,"V",39,0],[4,"S",15,1],[3,"V",40,0],[1,"L",6,75],[2,"U",16,1]],"sorcerer":[[2,"U",35,1],[4,"L",5,25],[0,"V",37,0],[1,"S",34,1],[0,"V",38,0],[2,"A",27,0],[4,"V",37,0],[0,"A",26,0],[1,"L",6,75],[3,"V",38,0],[1,"A",36,0],[0,"L",5,25],[0,"A",25,0],[1,"S",34,1],[3,"V",37,0],[4,"A",24,0],[3,"L",6,75],[1,"V",38,0],[4,"V",39,0],[0,"L",5,25],[1,"A",27,0],[0,"V",40,0],[4,"S",34,1],[3,"A",26,0],[3,"L",6,75],[4,"A",36,0],[0,"V",39,0],[4,"L",5,25],[3,"A",25,0],[1,"V",40,0],[2,"A",24,0],[3,"V",39,0],[4,"S",34,1],[3,"V",40,0],[1,"L",6,75],[2,"U",23,1]],"druid":[[2,"U",28,1],[4,"L",5,25],[0,"V",37,0],[1,"S",34,1],[0,"V",38,0],[2,"A",29,0],[4,"V",37,0],[0,"A",32,0],[1,"L",6,75],[3,"V",38,0],[1,"A",33,0],[0,"L",5,25],[0,"A",30,0],[1,"S",34,1],[3,"V",37,0],[4,"A",31,0],[3,"L",6,75],[1,"V",38,0],[4,"V",39,0],[0,"L",5,25],[1,"A",29,0],[0,"V",40,0],[4,"S",34,1],[3,"A",32,0],[3,"L",6,75],[4,"A",33,0],[0,"V",39,0],[4,"L",5,25],[3,"A",30,0],[1,"V",40,0],[2,"A",31,0],[3,"V",39,0],[4,"S",34,1],[3,"V",40,0],[1,"L",6,75],[2,"U",35,1]],"monk":[[2,"U",42,1],[4,"L",5,25],[0,"V",37,0],[1,"S",43,1],[0,"V",38,0],[2,"A",47,0],[4,"V",37,0],[0,"A",45,0],[1,"L",6,75],[3,"V",38,0],[1,"A",46,0],[0,"L",5,25],[0,"A",48,0],[1,"S",43,1],[3,"V",37,0],[4,"A",44,0],[3,"L",6,75],[1,"V",38,0],[4,"V",39,0],[0,"L",5,25],[1,"A",47,0],[0,"V",40,0],[4,"S",43,1],[3,"A",45,0],[3,"L",6,75],[4,"A",46,0],[0,"V",39,0],[4,"L",5,25],[3,"A",48,0],[1,"V",40,0],[2,"A",44,0],[3,"V",39,0],[4,"S",43,1],[3,"V",40,0],[1,"L",6,75],[2,"U",41,1]]},
+  // por vocação, na ordem da grade: [dedicação (0 vida, 1 mana, 2 vida+mana, 3 capacidade, 4 mitigação), tipo (U única, S skill, L leech, A melhoria, V Gem Vessel, M Revelation Mastery), id do perk, valor]
+  voc: {"knight":[[2,"U",8,1],[4,"L",5,25],[0,"L",6,75],[1,"S",7,1],[0,"V",37,1],[2,"A",12,0],[4,"V",37,1],[0,"A",14,0],[1,"M",46,125],[3,"V",37,1],[1,"A",13,0],[0,"L",5,25],[0,"A",11,0],[1,"S",7,1],[3,"V",37,1],[4,"A",10,0],[3,"M",46,125],[1,"L",6,75],[4,"L",5,25],[0,"M",46,125],[1,"A",12,0],[0,"V",37,1],[4,"S",7,1],[3,"A",11,0],[3,"L",6,75],[4,"A",13,0],[0,"V",37,1],[4,"M",46,125],[3,"A",14,0],[1,"V",37,1],[2,"A",10,0],[3,"V",37,1],[4,"S",7,1],[3,"L",5,25],[1,"L",6,75],[2,"U",9,1]],"paladin":[[2,"U",17,1],[4,"L",5,25],[0,"L",6,75],[1,"S",15,1],[0,"V",37,1],[2,"A",22,0],[4,"V",37,1],[0,"A",21,0],[1,"M",46,125],[3,"V",37,1],[1,"A",20,0],[0,"L",5,25],[0,"A",19,0],[1,"S",15,1],[3,"V",37,1],[4,"A",18,0],[3,"M",46,125],[1,"L",6,75],[4,"L",5,25],[0,"M",46,125],[1,"A",22,0],[0,"V",37,1],[4,"S",15,1],[3,"A",19,0],[3,"L",6,75],[4,"A",20,0],[0,"V",37,1],[4,"M",46,125],[3,"A",21,0],[1,"V",37,1],[2,"A",18,0],[3,"V",37,1],[4,"S",15,1],[3,"L",5,25],[1,"L",6,75],[2,"U",16,1]],"sorcerer":[[2,"U",35,1],[4,"L",5,25],[0,"L",6,75],[1,"S",34,1],[0,"V",37,1],[2,"A",27,0],[4,"V",37,1],[0,"A",26,0],[1,"M",46,125],[3,"V",37,1],[1,"A",36,0],[0,"L",5,25],[0,"A",25,0],[1,"S",34,1],[3,"V",37,1],[4,"A",24,0],[3,"M",46,125],[1,"L",6,75],[4,"L",5,25],[0,"M",46,125],[1,"A",27,0],[0,"V",37,1],[4,"S",34,1],[3,"A",25,0],[3,"L",6,75],[4,"A",36,0],[0,"V",37,1],[4,"M",46,125],[3,"A",26,0],[1,"V",37,1],[2,"A",24,0],[3,"V",37,1],[4,"S",34,1],[3,"L",5,25],[1,"L",6,75],[2,"U",23,1]],"druid":[[2,"U",28,1],[4,"L",5,25],[0,"L",6,75],[1,"S",34,1],[0,"V",37,1],[2,"A",29,0],[4,"V",37,1],[0,"A",32,0],[1,"M",46,125],[3,"V",37,1],[1,"A",33,0],[0,"L",5,25],[0,"A",30,0],[1,"S",34,1],[3,"V",37,1],[4,"A",31,0],[3,"M",46,125],[1,"L",6,75],[4,"L",5,25],[0,"M",46,125],[1,"A",29,0],[0,"V",37,1],[4,"S",34,1],[3,"A",30,0],[3,"L",6,75],[4,"A",33,0],[0,"V",37,1],[4,"M",46,125],[3,"A",32,0],[1,"V",37,1],[2,"A",31,0],[3,"V",37,1],[4,"S",34,1],[3,"L",5,25],[1,"L",6,75],[2,"U",35,1]],"monk":[[2,"U",39,1],[4,"L",5,25],[0,"L",6,75],[1,"S",40,1],[0,"V",37,1],[2,"A",44,0],[4,"V",37,1],[0,"A",42,0],[1,"M",46,125],[3,"V",37,1],[1,"A",43,0],[0,"L",5,25],[0,"A",45,0],[1,"S",40,1],[3,"V",37,1],[4,"A",41,0],[3,"M",46,125],[1,"L",6,75],[4,"L",5,25],[0,"M",46,125],[1,"A",44,0],[0,"V",37,1],[4,"S",40,1],[3,"A",45,0],[3,"L",6,75],[4,"A",43,0],[0,"V",37,1],[4,"M",46,125],[3,"A",42,0],[1,"V",37,1],[2,"A",41,0],[3,"V",37,1],[4,"S",40,1],[3,"L",5,25],[1,"L",6,75],[2,"U",38,1]]},
   // quanto cada ponto dá na dedicação: [vida, mana, vida+mana (vida), vida+mana (mana), capacidade]; mitigação é 0,075% por ponto
   ded: { knight: [3, 1, 3, 1, 5], paladin: [2, 3, 2, 3, 4], sorcerer: [1, 6, 1, 6, 2], druid: [1, 6, 1, 6, 2], monk: [2, 2, 2, 2, 5] },
   // Revelation Perk de cada domínio [TL, TR, BL, BR] (índice em grandes)
@@ -38,7 +38,7 @@ const RODA_OF = {
     7: ['Skill de arma', 'Soma ao sword, axe e club fighting.'],
     15: ['Distance', 'Soma ao distance fighting.'],
     34: ['Magic level', 'Soma ao magic level.'],
-    43: ['Fist fighting', 'Soma ao fist fighting.'],
+    40: ['Fist fighting', 'Soma ao fist fighting.'],
     8: ['Battle Instinct', 'Com 5 ou mais monstros colados em você: +6 de shielding e +1 de sword/axe/club por monstro (até 8).'],
     9: ['Battle Healing', 'Suas magias de cura curam 10% a mais; com escudo, o bônus dobra.'],
     16: ['Ballistic Mastery', 'Crossbow: +10% de dano crítico. Bow: +4% de pierce físico e sagrado nos ataques e magias.'],
@@ -46,12 +46,10 @@ const RODA_OF = {
     23: ['Focus Mastery', 'Depois de uma magia focus, a próxima magia de dano (em até 12 s) faz +35%; a recarga principal cai 2 s.'],
     28: ['Healing Link', 'Ao curar alguém com Nature\'s Embrace ou Heal Friend, você também se cura em 25% do valor.'],
     35: ['Runic Mastery', 'Ao usar uma runa, 25% de chance de +10% de magic level (+20% se a runa for da sua vocação).'],
-    41: ['Sanctuary', '+10% de dano e cura ao acertar alvos colados. Gastar Harmony cria um campo de 5 s com +2% de dano e cura por Harmony.'],
-    42: ['Guiding Presence', 'Aura que divide o seu mantra com o grupo e aumenta em 33% os seus bônus passivos de grupo.'],
-    37: ['Vaso ↖', 'Ressonância de vaso: cada nível libera mods da gema deste domínio; se combinar com a qualidade da gema, dá bônus de dano e cura.'],
-    38: ['Vaso ↗', 'Ressonância de vaso: cada nível libera mods da gema deste domínio; se combinar com a qualidade da gema, dá bônus de dano e cura.'],
-    39: ['Vaso ↙', 'Ressonância de vaso: cada nível libera mods da gema deste domínio; se combinar com a qualidade da gema, dá bônus de dano e cura.'],
-    40: ['Vaso ↘', 'Ressonância de vaso: cada nível libera mods da gema deste domínio; se combinar com a qualidade da gema, dá bônus de dano e cura.'],
+    38: ['Sanctuary', '+10% de dano e cura ao acertar alvos colados. Gastar Harmony cria um campo de 5 s com +2% de dano e cura por Harmony.'],
+    39: ['Guiding Presence', 'Aura que divide o seu mantra com o grupo e aumenta em 33% os seus bônus passivos de grupo.'],
+    37: ['Gem Vessel', 'Fatia de vaso: cheia, dá +1 de dano e cura e libera um vaso no Gem Atelier. Os 8 vasos abrem nesta ordem: Lesser, Regular, Greater, Lesser, Greater, Regular, Greater, Greater (qualquer gema revelada cabe em qualquer vaso da mesma qualidade).'],
+    46: ['Revelation Mastery', 'Cheia, soma +125 pontos para liberar a Revelation Perk deste domínio.'],
     10: ['Fierce Berserk', '', '−30 de mana', '+10% de dano base'],
     11: ['Intense Wound Cleansing', '', '+125% de cura base', '−60 s de recarga'],
     12: ['Front Sweep', '', '+40% de dano base', 'área maior'],
@@ -72,10 +70,10 @@ const RODA_OF = {
     32: ['Mass Healing', '', '+4% de cura base', 'área maior'],
     33: ['Heal Friend', '', '+4% de cura base', '+6% de cura base'],
     36: ['Death Echo', '', '−2 s de recarga', '+12% de dano base'],
-    44: ['Thousand Fist Blows', '', '+40% de dano crítico', '−4 s de recarga'],
-    45: ['Mass Spirit Mend', '', '+8% de cura base', '−4 s de recarga'],
-    46: ['Mystic Repulse', '', '−4 s de recarga', '+60% de dano base'],
-    47: ['Chained Penance', '', '+1 alvo', '+18% de dano base'],
-    48: ['Flurry of Blows', '', '+1 de alcance', '+15% de dano base'],
+    41: ['Thousand Fist Blows', '', '+40% de dano crítico', '−4 s de recarga'],
+    42: ['Mass Spirit Mend', '', '+8% de cura base', '−4 s de recarga'],
+    43: ['Mystic Repulse', '', '−4 s de recarga', '+60% de dano base'],
+    44: ['Chained Penance', '', '+1 alvo', '+18% de dano base'],
+    45: ['Flurry of Blows', '', '+1 de alcance', '+15% de dano base'],
   },
 };

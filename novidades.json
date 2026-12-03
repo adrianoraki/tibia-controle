@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.68.0",
+    "data": "2026-12-03T19:30:00-03:00",
+    "tipo": "novo",
+    "titulo": "Roda do Destino do Winter Update, Gem Atelier, Fragment Workshop e Bênçãos",
+    "texto": "A Roda do Destino foi atualizada com o Winter Update: 8 fatias Gem Vessel (cada uma dá +1 de dano e cura e abre um vaso de gema) e as novas fatias Revelation Mastery (+125 pontos para a Revelation Perk do domínio). A roda agora tem um grupo próprio no menu, com o novo Gem Atelier (monte as gemas dos 8 vasos com os mods oficiais, incluindo os novos supreme mods) e o Fragment Workshop (grau de cada mod, custo e o bônus de +5 de vida, mana e capacidade por grau). As gemas entram no cálculo do Oráculo IA. Também chegou a página Bênçãos: quem vende cada bênção, com o mapa aberto na mesma tela mostrando onde o NPC fica."
+  },
+  {
     "versao": "1.67.1",
     "data": "2026-11-29T08:35:00-03:00",
     "tipo": "melhoria",
