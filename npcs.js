@@ -31,10 +31,19 @@
     }
     compraCache = { n: (S.itens || []).length, m }; return m;
   }
+  // itens do seu inventário que o NPC compra (com cache: a página chama isso muitas vezes por NPC ao filtrar por cidade)
+  let meusCache = new Map(), meusDe = null;
   function meus(npc) {
-    const l = compras().get(npc); if (!l || !S.invResumo?.length) return { n: 0, v: 0, itens: [] };
-    const itens = []; for (const x of S.invResumo) { const p = l.get(x.item) ?? [...l].find(([k]) => k.toLowerCase() === String(x.item).toLowerCase())?.[1]; if (p) itens.push({ item: x.item, qtd: x.qtd, preco: p, v: p * x.qtd }); }
-    return { n: itens.reduce((t, i) => t + i.qtd, 0), t: itens.length, v: itens.reduce((t, i) => t + i.v, 0), itens: itens.sort((a, b) => b.v - a.v) };
+    const tok = [S.invResumo, compras()];
+    if (!meusDe || meusDe[0] !== tok[0] || meusDe[1] !== tok[1]) { meusCache = new Map(); meusDe = tok; }
+    if (meusCache.has(npc)) return meusCache.get(npc);
+    const l = compras().get(npc); let r = { n: 0, t: 0, v: 0, itens: [] };
+    if (l && S.invResumo?.length) {
+      const baixo = new Map([...l].map(([k, p]) => [k.toLowerCase(), p])), itens = [];
+      for (const x of S.invResumo) { const p = l.get(x.item) ?? baixo.get(String(x.item).toLowerCase()); if (p) itens.push({ item: x.item, qtd: x.qtd, preco: p, v: p * x.qtd }); }
+      r = { n: itens.reduce((t, i) => t + i.qtd, 0), t: itens.length, v: itens.reduce((t, i) => t + i.v, 0), itens: itens.sort((a2, b2) => b2.v - a2.v) };
+    }
+    meusCache.set(npc, r); return r;
   }
 
   // imagem animada do NPC na TibiaWiki (o mesmo arquivo que a wiki usa no quadro do NPC); sem imagem, mostra um ícone
@@ -70,7 +79,10 @@
     if (!N.lista) { el.innerHTML = '<div class="card"><div class="bloqueio">Carregando NPCs…</div></div>'; if (!N.carregando) carregar(); return; }
     const q = N.busca.toLowerCase(), cidades = [...new Set(N.lista.flatMap((c) => c.lugares.map((l) => l.cidade)).filter(Boolean))].sort();
     const passa = (c) => (!q || c.nome.toLowerCase().includes(q) || String(c.funcao || '').toLowerCase().includes(q)) && (N.so === 'meus' ? meus(c.nome).n : N.so === 'compram' ? compras().has(c.nome) : true);
-    const contaCid = (cid) => N.lista.filter((c) => passa(c) && (!cid || c.lugares.some((l) => l.cidade === cid))).length;
+    // quantos NPCs por cidade (uma passada só pela lista)
+    const porCid = new Map(); let totalPassa = 0;
+    for (const c of N.lista) { if (!passa(c)) continue; totalPassa++; for (const cid of new Set(c.lugares.map((l) => l.cidade).filter(Boolean))) porCid.set(cid, (porCid.get(cid) || 0) + 1); }
+    const contaCid = (cid) => (cid ? porCid.get(cid) || 0 : totalPassa);
     if (N.cidade && !cidades.includes(N.cidade)) N.cidade = '';
     let lista = N.lista.filter((c) => (!q || c.nome.toLowerCase().includes(q) || String(c.funcao || '').toLowerCase().includes(q)) && (!N.cidade || c.lugares.some((l) => l.cidade === N.cidade)));
     if (N.so === 'meus') lista = lista.filter((c) => meus(c.nome).n);

@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.68.3",
+    "data": "2026-12-03T20:10:00-03:00",
+    "tipo": "correcao",
+    "titulo": "NPCs por cidade bem mais rápido",
+    "texto": "Tocar numa cidade na página de NPCs agora mostra os NPCs na hora. Antes o site refazia a conta dos seus itens para cada NPC e cada cidade a cada toque, o que deixava a página lenta."
+  },
+  {
     "versao": "1.68.2",
     "data": "2026-12-03T20:00:00-03:00",
     "tipo": "melhoria",
