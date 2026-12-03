@@ -55,10 +55,10 @@
     const lista = N.aba === 'compra' ? (compra.length ? compra.map(([i, p]) => linha(i, p)).join('') : '<li class="muted">Este NPC não compra itens (ou ainda não está na lista).</li>')
       : vende == null ? '<li class="muted">Carregando o que ele vende…</li>' : vende.length ? vende.map((x) => linha(x.item, x.preco, x.tipo ? `<small class="muted">${esc(x.tipo)}</small>` : '')).join('') : '<li class="muted">Este NPC não vende itens (ou a lista ainda está chegando da TibiaWiki).</li>';
     return `<aside class="card npc-det" aria-label="${esc(c.nome)}">
-      <div class="npc-det-cab"><div class="npc-det-id">${foto(c.nome, 'grande')}<h3>${esc(c.nome)}</h3></div><button type="button" class="del" data-npc-fechar aria-label="Fechar">✕</button></div>
-      <p class="muted">${esc(c.funcao || 'NPC')}</p>
+      <div class="npc-det-cab"><div><h3>${esc(c.nome)}</h3><small class="muted">${esc(c.funcao || 'NPC')}</small></div><button type="button" class="del" data-npc-fechar aria-label="Fechar">✕</button></div>
+      ${(() => { const l = c.lugares[Math.min(N.lugar || 0, c.lugares.length - 1)]; return l && window.miniMapa ? `<div class="npc-mm">${miniMapa.html({ nome: c.nome, sub: l.cidade || '', x: l.x, y: l.y, z: l.z })}</div>` : ''; })()}
       ${c.nome === 'Rashid' && typeof rashidHoje === 'function' ? `<p class="muted npc-rashid">🧳 Hoje o Rashid está em <b>${esc(rashidHoje())}</b>. Ele muda de cidade todo dia no server save.</p>` : ''}
-      <div class="npc-lugares">${c.lugares.map((l, k) => `<button type="button" class="btn sec mini-btn" data-npc-mapa="${k}">📍 ${esc(l.cidade || 'Ver no mapa')} <small class="muted">${l.x}, ${l.y}, ${l.z}</small></button>`).join('')}</div>
+      <div class="npc-lugares">${c.lugares.map((l, k) => `<button type="button" class="btn sec mini-btn" data-npc-lugar="${k}" aria-pressed="${(N.lugar || 0) === k}">📍 ${esc(l.cidade || 'lugar')} <small class="muted">${l.x}, ${l.y}, ${l.z}</small></button>`).join('')}<button type="button" class="link" data-npc-mapa="${Math.min(N.lugar || 0, c.lugares.length - 1)}">abrir no Mapa grande ↗</button></div>
       ${mi.n ? `<div class="npc-meus-box"><b>🎒 Ele compra ${fmt(mi.n)} ite${mi.n > 1 ? 'ns' : 'm'} do seu inventário${mi.t > 1 ? ` (${fmt(mi.t)} tipos)` : ''}: ${fmt(mi.v)} gp</b><button type="button" class="link" data-npc-inv>ver no inventário</button></div>` : ''}
       <div class="cm-abas" role="tablist"><button type="button" role="tab" class="chip ${N.aba === 'compra' ? 'ativo' : ''}" aria-selected="${N.aba === 'compra'}" data-npc-aba="compra">💰 Compra (${fmt(compra.length)})</button><button type="button" role="tab" class="chip ${N.aba === 'vende' ? 'ativo' : ''}" aria-selected="${N.aba === 'vende'}" data-npc-aba="vende">🛒 Vende${vende ? ` (${fmt(vende.length)})` : ''}</button></div>
       <ul class="npc-itens">${lista}</ul>
@@ -85,12 +85,14 @@
         ${paginas > 1 ? `<nav class="paginacao" aria-label="Páginas"><button type="button" data-npc-pag="${N.pag - 1}" ${N.pag <= 1 ? 'disabled' : ''} aria-label="Página anterior">‹</button><span class="pg-reticencias">${N.pag} de ${paginas}</span><button type="button" data-npc-pag="${N.pag + 1}" ${N.pag >= paginas ? 'disabled' : ''} aria-label="Próxima página">›</button><span class="pg-info">${fmt(lista.length)} NPCs</span></nav>` : ''}
       </div>${N.sel ? await detalhe() : ''}</div>
       <p class="dica">NPCs, posições e listas de compra e venda: <a href="https://tibia.fandom.com" target="_blank" rel="noopener noreferrer">TibiaWiki</a> (CC BY-SA). Mapa: TibiaMaps.io (MIT).</p>`;
+    window.miniMapa?.ajustar(el);
   }
 
   document.addEventListener('click', (e) => {
     if (e.target.closest('#menu [data-pag=npcs]')) { render(); return; }
     const box = e.target.closest('#npcs-app'); if (!box) return;
-    const s = e.target.closest('[data-npc-sel]'); if (s) { N.sel = s.dataset.npcSel; N.aba = 'compra'; render().then(() => $('#npcs-app .npc-det')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; }
+    const lg = e.target.closest('[data-npc-lugar]'); if (lg) { N.lugar = +lg.dataset.npcLugar || 0; render(); return; }
+    const s = e.target.closest('[data-npc-sel]'); if (s) { N.sel = s.dataset.npcSel; N.lugar = 0; N.aba = 'compra'; render().then(() => $('#npcs-app .npc-det')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; }
     if (e.target.closest('[data-npc-fechar]')) { N.sel = null; render(); return; }
     const so = e.target.closest('[data-npc-so]'); if (so) { N.so = so.dataset.npcSo; N.pag = 1; render(); return; }
     const ab = e.target.closest('[data-npc-aba]'); if (ab) { N.aba = ab.dataset.npcAba === 'vende' ? 'vende' : 'compra'; render(); return; }

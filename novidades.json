@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.68.1",
+    "data": "2026-12-03T19:45:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "NPCs: localização no mapa direto no detalhe",
+    "texto": "Na página de NPCs, ao tocar num NPC o detalhe já abre com o mapa mostrando onde ele fica (dá para arrastar e dar zoom), em vez da imagem grande. Se o NPC tem mais de um lugar, é só tocar na cidade para o mapa ir até lá. O Mapa grande continua a um toque."
+  },
+  {
     "versao": "1.68.0",
     "data": "2026-12-03T19:30:00-03:00",
     "tipo": "novo",

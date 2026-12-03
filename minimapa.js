@@ -1,0 +1,42 @@
+// TibiaHub — mini-mapa para mostrar um ponto (NPC) dentro da própria página, sem abrir o Mapa.
+// Mapa: cópia local do TibiaMaps (MIT). Uso: el.innerHTML = miniMapa.html({ nome, sub, x, y, z }); depois miniMapa.ajustar(el).
+(() => {
+  const B = { xMin: 31744, yMin: 30976, w: 2560, h: 2048 };
+  const IMG = (z) => `/mapas/floor-${String(z).padStart(2, '0')}-map.png`;
+  const foto = (n) => (typeof imgAnimada === 'function' && typeof urlItemWiki === 'function' ? imgAnimada(urlItemWiki(n), '', n, 'bn-foto', '🧑') : '🧑');
+  const ok = (x, y, z) => x >= B.xMin && x < B.xMin + B.w && y >= B.yMin && y < B.yMin + B.h && z >= 0 && z <= 15;
+
+  function html({ nome, sub = '', x, y, z }, extra = '') {
+    x = +x; y = +y; z = +z;
+    if (!ok(x, y, z)) return '<p class="muted">Sem posição no mapa para este NPC.</p>';
+    return `<div class="mm-box">
+      <div class="bn-mapa-cab"><div>${foto(nome)}<span><b>${esc(nome)}</b><small>${esc(sub)}${sub ? ' · ' : ''}${x}, ${y}, andar ${z}</small></span></div>
+        <div class="bn-zoom"><button type="button" data-mm-zoom="-1" aria-label="Diminuir zoom">−</button><button type="button" data-mm-zoom="1" aria-label="Aumentar zoom">+</button><button type="button" data-mm-zoom="0" title="Centralizar" aria-label="Centralizar">◎</button></div></div>
+      <div class="bn-vista mm-vista" data-x="${x}" data-y="${y}" data-s="3" data-ox="0" data-oy="0" role="img" aria-label="Mapa com a posição de ${esc(nome)}">
+        <img class="bn-img" src="${IMG(z)}" alt="" width="${B.w}" height="${B.h}" draggable="false">
+        <div class="bn-marca"><span class="mp-npc-anel"></span>${foto(nome)}<span class="mp-npc-rot">${esc(nome)}</span></div>
+      </div>${extra}
+      <p class="dica">Arraste para olhar em volta. Mapa: <a href="https://tibiamaps.io" target="_blank" rel="noopener noreferrer">TibiaMaps.io</a> (MIT) · posição: TibiaWiki (CC BY-SA).</p></div>`;
+  }
+  function posicionar(v) {
+    const img = v.querySelector('.bn-img'), mk = v.querySelector('.bn-marca'); if (!img || !mk) return;
+    const x = +v.dataset.x, y = +v.dataset.y, s = +v.dataset.s || 3, ox = +v.dataset.ox || 0, oy = +v.dataset.oy || 0, W = v.clientWidth, H = v.clientHeight;
+    img.style.transform = `translate(${W / 2 - (x - B.xMin + 0.5) * s + ox}px, ${H / 2 - (y - B.yMin + 0.5) * s + oy}px) scale(${s})`;
+    mk.style.left = `${W / 2 + ox}px`; mk.style.top = `${H / 2 + oy}px`;
+  }
+  const ajustar = (raiz = document) => requestAnimationFrame(() => raiz.querySelectorAll('.mm-vista').forEach(posicionar));
+
+  document.addEventListener('click', (e) => {
+    const z = e.target.closest('[data-mm-zoom]'); if (!z) return;
+    const v = z.closest('.mm-box')?.querySelector('.mm-vista'); if (!v) return;
+    const d = +z.dataset.mmZoom, s = +v.dataset.s || 3;
+    if (d === 0) { v.dataset.ox = 0; v.dataset.oy = 0; } else { const n = Math.max(1, Math.min(6, s + d)); v.dataset.ox = (+v.dataset.ox || 0) * n / s; v.dataset.oy = (+v.dataset.oy || 0) * n / s; v.dataset.s = n; }
+    posicionar(v);
+  });
+  let arr = null;
+  document.addEventListener('pointerdown', (e) => { const v = e.target.closest?.('.mm-vista'); if (!v) return; arr = { v, x: e.clientX, y: e.clientY, ox: +v.dataset.ox || 0, oy: +v.dataset.oy || 0 }; v.setPointerCapture?.(e.pointerId); v.classList.add('arrastando'); });
+  document.addEventListener('pointermove', (e) => { if (!arr) return; arr.v.dataset.ox = arr.ox + e.clientX - arr.x; arr.v.dataset.oy = arr.oy + e.clientY - arr.y; posicionar(arr.v); });
+  document.addEventListener('pointerup', () => { if (!arr) return; arr.v.classList.remove('arrastando'); arr = null; });
+  addEventListener('resize', () => ajustar());
+  window.miniMapa = { html, ajustar };
+})();

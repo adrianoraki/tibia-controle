@@ -565,3 +565,10 @@ span.bn-foto{display:grid;place-items:center;font-size:22px}
 @media (max-width:900px){.bn-grade{grid-template-columns:1fr}.bn-lado{position:static;order:-1}.bn-vista{height:340px}}
 .ga-topo .ga-filtro{flex:0 1 auto;justify-content:flex-start;padding:10px 12px}
 .ga-filtro input{width:auto!important;margin:0;flex:none}
+/* NPCs: mapa com a localização dentro do detalhe */
+.npc-mm{margin:8px 0}
+.npc-mm .bn-vista{height:300px}
+.npc-mm .dica{margin:4px 0 0}
+.npc-det-cab small{display:block}
+.npc-lugares [aria-pressed="true"]{border-color:var(--ouro,#f5c542);box-shadow:0 0 0 1px var(--ouro,#f5c542)}
+@media (max-width:760px){.npc-mm .bn-vista{height:260px}}
