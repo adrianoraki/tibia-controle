@@ -12,11 +12,27 @@
     return `<div class="mm-box">
       <div class="bn-mapa-cab"><div>${foto(nome)}<span><b>${esc(nome)}</b><small>${esc(sub)}${sub ? ' · ' : ''}${x}, ${y}, andar ${z}</small></span></div>
         <div class="bn-zoom"><button type="button" data-mm-zoom="-1" aria-label="Diminuir zoom">−</button><button type="button" data-mm-zoom="1" aria-label="Aumentar zoom">+</button><button type="button" data-mm-zoom="0" title="Centralizar" aria-label="Centralizar">◎</button></div></div>
-      <div class="bn-vista mm-vista" data-x="${x}" data-y="${y}" data-s="3" data-ox="0" data-oy="0" role="img" aria-label="Mapa com a posição de ${esc(nome)}">
+      <div class="mm-andares" role="group" aria-label="Andar">
+        <button type="button" data-mm-andar="-1" title="Subir um andar" aria-label="Subir um andar">▲ Subir</button>
+        <span class="mm-andar" aria-live="polite">${nomeAndar(z)}</span>
+        <button type="button" data-mm-andar="1" title="Descer um andar" aria-label="Descer um andar">▼ Descer</button>
+        <button type="button" data-mm-andar="terreo" title="Ver no térreo (andar 7)">🏠 Térreo</button>
+        <button type="button" data-mm-andar="npc" title="Voltar ao andar do NPC" ${z === 7 ? 'hidden' : ''}>📍 Andar do NPC</button></div>
+      <div class="bn-vista mm-vista" data-x="${x}" data-y="${y}" data-z="${z}" data-zn="${z}" data-s="3" data-ox="0" data-oy="0" role="img" aria-label="Mapa com a posição de ${esc(nome)}">
         <img class="bn-img" src="${IMG(z)}" alt="" width="${B.w}" height="${B.h}" draggable="false">
         <div class="bn-marca"><span class="mp-npc-anel"></span>${foto(nome)}<span class="mp-npc-rot">${esc(nome)}</span></div>
       </div>${extra}
       <p class="dica">Arraste para olhar em volta. Mapa: <a href="https://tibiamaps.io" target="_blank" rel="noopener noreferrer">TibiaMaps.io</a> (MIT) · posição: TibiaWiki (CC BY-SA).</p></div>`;
+  }
+  // andar 7 = térreo; menor sobe, maior desce (subsolo)
+  function nomeAndar(z) { return z === 7 ? 'Andar 7 · térreo' : z < 7 ? `Andar ${z} · ${7 - z} acima do térreo` : `Andar ${z} · ${z - 7} abaixo do térreo`; }
+  function trocarAndar(v, z) {
+    z = Math.max(0, Math.min(15, z)); v.dataset.z = z; const zn = +v.dataset.zn;
+    const img = v.querySelector('.bn-img'); if (img) img.src = IMG(z);
+    v.classList.toggle('fora', z !== zn);
+    const box = v.closest('.mm-box');
+    const rot = box?.querySelector('.mm-andar'); if (rot) rot.textContent = nomeAndar(z) + (z !== zn ? ` · o NPC está no andar ${zn}` : '');
+    const bn = box?.querySelector('[data-mm-andar="npc"]'); if (bn) bn.hidden = z === zn;
   }
   function posicionar(v) {
     const img = v.querySelector('.bn-img'), mk = v.querySelector('.bn-marca'); if (!img || !mk) return;
@@ -27,6 +43,9 @@
   const ajustar = (raiz = document) => requestAnimationFrame(() => raiz.querySelectorAll('.mm-vista').forEach(posicionar));
 
   document.addEventListener('click', (e) => {
+    const an = e.target.closest('[data-mm-andar]');
+    if (an) { const v = an.closest('.mm-box')?.querySelector('.mm-vista'); if (!v) return; const a = an.dataset.mmAndar, z = +v.dataset.z;
+      trocarAndar(v, a === 'terreo' ? 7 : a === 'npc' ? +v.dataset.zn : z + (+a || 0)); return; }
     const z = e.target.closest('[data-mm-zoom]'); if (!z) return;
     const v = z.closest('.mm-box')?.querySelector('.mm-vista'); if (!v) return;
     const d = +z.dataset.mmZoom, s = +v.dataset.s || 3;

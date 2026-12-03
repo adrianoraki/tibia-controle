@@ -572,3 +572,13 @@ span.bn-foto{display:grid;place-items:center;font-size:22px}
 .npc-det-cab small{display:block}
 .npc-lugares [aria-pressed="true"]{border-color:var(--ouro,#f5c542);box-shadow:0 0 0 1px var(--ouro,#f5c542)}
 @media (max-width:760px){.npc-mm .bn-vista{height:260px}}
+/* NPCs: cidades em chips (todas cabem, quebram linha) */
+.npc-cids{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;width:100%}
+.npc-cids .chip{padding:5px 10px;font-size:12.5px}
+.npc-cids .chip small{opacity:.7;margin-left:2px}
+/* mini-mapa: andares */
+.mm-andares{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.mm-andares button{padding:5px 10px;border-radius:9px;border:1px solid var(--borda);background:var(--card2);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
+.mm-andares button:hover{border-color:var(--ouro,#f5c542)}
+.mm-andar{font-size:12.5px;font-weight:700;padding:0 4px;flex:1 1 auto;text-align:center;min-width:120px}
+.mm-vista.fora .bn-marca{opacity:.55;filter:grayscale(.4)}

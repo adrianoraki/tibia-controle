@@ -69,6 +69,9 @@
     const el = $('#npcs-app'); if (!el) return;
     if (!N.lista) { el.innerHTML = '<div class="card"><div class="bloqueio">Carregando NPCs…</div></div>'; if (!N.carregando) carregar(); return; }
     const q = N.busca.toLowerCase(), cidades = [...new Set(N.lista.flatMap((c) => c.lugares.map((l) => l.cidade)).filter(Boolean))].sort();
+    const passa = (c) => (!q || c.nome.toLowerCase().includes(q) || String(c.funcao || '').toLowerCase().includes(q)) && (N.so === 'meus' ? meus(c.nome).n : N.so === 'compram' ? compras().has(c.nome) : true);
+    const contaCid = (cid) => N.lista.filter((c) => passa(c) && (!cid || c.lugares.some((l) => l.cidade === cid))).length;
+    if (N.cidade && !cidades.includes(N.cidade)) N.cidade = '';
     let lista = N.lista.filter((c) => (!q || c.nome.toLowerCase().includes(q) || String(c.funcao || '').toLowerCase().includes(q)) && (!N.cidade || c.lugares.some((l) => l.cidade === N.cidade)));
     if (N.so === 'meus') lista = lista.filter((c) => meus(c.nome).n);
     else if (N.so === 'compram') lista = lista.filter((c) => compras().has(c.nome));
@@ -78,8 +81,9 @@
     const semInv = N.so === 'meus' && !S.invResumo?.length;
     el.innerHTML = `<div class="card npc-topo"><div class="npc-filtros">
         <input type="search" data-npc-busca placeholder="Buscar NPC ou função (ex: Rashid, banker)…" value="${esc(N.busca)}" maxlength="40" aria-label="Buscar NPC">
-        <select data-npc-cidade aria-label="Cidade"><option value="">Todas as cidades</option>${cidades.map((c) => `<option ${c === N.cidade ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
-        <div class="cm-abas" role="tablist">${[['meus', '🎒 Compram meus itens'], ['compram', '💰 Todos que compram'], ['todos', '🧑 Todos os NPCs']].map(([k, t]) => `<button type="button" role="tab" class="chip ${N.so === k ? 'ativo' : ''}" aria-selected="${N.so === k}" data-npc-so="${k}">${t}</button>`).join('')}</div></div>
+</div>
+        <div class="cm-abas" role="tablist">${[['meus', '🎒 Compram meus itens'], ['compram', '💰 Todos que compram'], ['todos', '🧑 Todos os NPCs']].map(([k, t]) => `<button type="button" role="tab" class="chip ${N.so === k ? 'ativo' : ''}" aria-selected="${N.so === k}" data-npc-so="${k}">${t}</button>`).join('')}</div>
+        <div class="npc-cids" role="tablist" aria-label="Cidades"><button type="button" role="tab" class="chip ${!N.cidade ? 'ativo' : ''}" aria-selected="${!N.cidade}" data-npc-cid="">🌍 Todas <small>${fmt(contaCid(''))}</small></button>${cidades.filter((c) => contaCid(c)).map((c) => `<button type="button" role="tab" class="chip ${N.cidade === c ? 'ativo' : ''}" aria-selected="${N.cidade === c}" data-npc-cid="${esc(c)}">${esc(c)} <small>${fmt(contaCid(c))}</small></button>`).join('')}</div></div>
       <div class="npc-grid ${N.sel ? 'com-det' : ''}"><div>
         ${pag.length ? `<div class="npc-cards">${pag.map(cartao).join('')}</div>` : `<div class="card"><div class="bloqueio">${semInv ? 'Seu inventário está vazio: salve hunts pelo leitor do Hunt Analyzer para ver quais NPCs compram o seu loot.' : 'Nenhum NPC encontrado.'}</div></div>`}
         ${paginas > 1 ? `<nav class="paginacao" aria-label="Páginas"><button type="button" data-npc-pag="${N.pag - 1}" ${N.pag <= 1 ? 'disabled' : ''} aria-label="Página anterior">‹</button><span class="pg-reticencias">${N.pag} de ${paginas}</span><button type="button" data-npc-pag="${N.pag + 1}" ${N.pag >= paginas ? 'disabled' : ''} aria-label="Próxima página">›</button><span class="pg-info">${fmt(lista.length)} NPCs</span></nav>` : ''}
@@ -91,6 +95,7 @@
   document.addEventListener('click', (e) => {
     if (e.target.closest('#menu [data-pag=npcs]')) { render(); return; }
     const box = e.target.closest('#npcs-app'); if (!box) return;
+    const cb = e.target.closest('[data-npc-cid]'); if (cb) { N.cidade = String(cb.dataset.npcCid).slice(0, 60); N.pag = 1; N.sel = null; render(); return; }
     const lg = e.target.closest('[data-npc-lugar]'); if (lg) { N.lugar = +lg.dataset.npcLugar || 0; render(); return; }
     const s = e.target.closest('[data-npc-sel]'); if (s) { N.sel = s.dataset.npcSel; N.lugar = 0; N.aba = 'compra'; render().then(() => $('#npcs-app .npc-det')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; }
     if (e.target.closest('[data-npc-fechar]')) { N.sel = null; render(); return; }
@@ -100,7 +105,6 @@
     const mp = e.target.closest('[data-npc-mapa]'); if (mp) { const c = N.lista.find((x) => x.nome === N.sel), l = c?.lugares[+mp.dataset.npcMapa]; if (l && window.abrirMapaNpc) window.abrirMapaNpc(l); return; }
     if (e.target.closest('[data-npc-inv]') && window.inventarioPorNpc) window.inventarioPorNpc(N.sel);
   });
-  document.addEventListener('change', (e) => { const c = e.target.closest?.('#npcs-app [data-npc-cidade]'); if (c) { N.cidade = String(c.value).slice(0, 60); N.pag = 1; render(); } });
   let tb = null;
   document.addEventListener('input', (e) => {
     const b = e.target.closest?.('#npcs-app [data-npc-busca]'); if (!b) return;

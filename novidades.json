@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.68.2",
+    "data": "2026-12-03T20:00:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "NPCs por cidade e andares no mapa das Bênçãos",
+    "texto": "Na página de NPCs, todas as cidades aparecem como botões (com quantos NPCs tem em cada uma): toque numa cidade para ver só os NPCs dela. No mapa das Bênçãos e no mapa do detalhe do NPC agora dá para subir e descer de andar, ver o local pelo térreo (andar 7) como referência e voltar ao andar do NPC com um toque."
+  },
+  {
     "versao": "1.68.1",
     "data": "2026-12-03T19:45:00-03:00",
     "tipo": "melhoria",
