@@ -1,8 +1,10 @@
 // TibiaHub — aplica o tema salvo antes de desenhar a página (evita piscar)
 (function () {
-  var t = 'azul';
-  try { t = localStorage.getItem('tc_tema') || 'azul'; } catch (e) { /* sem armazenamento */ }
-  if (['azul', 'noite', 'dourado', 'medieval', 'moderno', 'vidro', 'vidro-claro'].indexOf(t) < 0) t = 'azul';
+  // só 3 temas (v1.70): os antigos viram o mais parecido
+  var t = 'vidro-claro', velhos = { azul: 'vidro-claro', noite: 'vidro', moderno: 'vidro', dourado: 'medieval' };
+  try { t = localStorage.getItem('tc_tema') || 'vidro-claro'; } catch (e) { /* sem armazenamento */ }
+  if (velhos[t]) { t = velhos[t]; try { localStorage.setItem('tc_tema', t); } catch (e) { /* ok */ } }
+  if (['vidro-claro', 'vidro', 'medieval'].indexOf(t) < 0) t = 'vidro-claro';
   document.documentElement.setAttribute('data-tema', t);
 })();
 // cor do tema atual (para os gráficos em SVG)

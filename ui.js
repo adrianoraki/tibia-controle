@@ -51,13 +51,9 @@
 // seletor de cores do site
 (() => {
   const TEMAS = [
-    { id: 'azul', nome: 'Azul e branco', cores: ['#ffffff', '#1e66f5'] },
-    { id: 'noite', nome: 'Noite azul', cores: ['#101a2e', '#4d8dff'] },
-    { id: 'dourado', nome: 'Dourado (clássico)', cores: ['#1d1a15', '#e0b24c'] },
+    { id: 'vidro-claro', nome: 'Branco (vidro)', cores: ['#eaf1fb', '#1e66f5'] },
+    { id: 'vidro', nome: 'Escuro (vidro)', cores: ['#3a3f52', '#ffc46b'] },
     { id: 'medieval', nome: 'Medieval', cores: ['#1f1810', '#d9a94a'] },
-    { id: 'moderno', nome: 'Moderno', cores: ['#11131d', '#8b5cf6'] },
-    { id: 'vidro', nome: 'Vidro (cena de fantasia)', cores: ['#3a3f52', '#ffc46b'] },
-    { id: 'vidro-claro', nome: 'Vidro azul e branco', cores: ['#eaf1fb', '#1e66f5'] },
   ];
   const meta = document.querySelector('meta[name=theme-color]');
   const aplicar = (id) => {

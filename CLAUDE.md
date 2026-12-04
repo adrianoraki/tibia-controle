@@ -26,6 +26,7 @@ O site lê a versão atual da primeira entrada de `novidades.json` (rodapé e ca
 - Inventário: inventario.so_market (RPC inventario_so_market) tira o item das contas/listas de NPC; venda no Market pela RPC vender_inventario_market (baixa no inventário, banco venda_market, salva preço).
 
 ## Visual
+- Temas (v1.70): só 3 na lista — vidro-claro (padrão, "Branco"), vidro ("Escuro") e medieval; tema.js converte os antigos (azul→vidro-claro, noite/moderno→vidro, dourado→medieval). O CSS dos antigos continua nos arquivos sem uso.
 - visual.css (depois de tema.css): temas medieval, moderno, vidro e vidro-claro (vidro-claro = mesma base com as cores do azul e branco; vidro: vidro-bg.jpg/vidro-bg-cel.jpg em body::before, painéis com backdrop-filter, desfoque menor no celular) (data-tema; lista em tema.js + ui.js TEMAS), botão 🎨 no topo, paginação padrão paginar(id, lista, tam, redesenhar) em app.js (classe .paginacao, data-pg="id:n"), barra de baixo no celular (lateral.js .nav-baixo, ≤700px), menu em ícones no tablet (901–1200px).
 - Pré-visualização local: /home/claude/w/prev (stub do Supabase) + shot.sh (Chrome headless).
 

@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.70.0",
+    "data": "2026-12-03T21:45:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Menos temas, mais bonitos",
+    "texto": "Agora são só três temas no botão 🎨: Branco (vidro), Escuro (vidro) e Medieval. Quem usava um tema que saiu já abre no mais parecido: Azul e branco vira Branco, Noite azul e Moderno viram Escuro, e Dourado vira Medieval."
+  },
+  {
     "versao": "1.69.1",
     "data": "2026-12-03T21:25:00-03:00",
     "tipo": "melhoria",
