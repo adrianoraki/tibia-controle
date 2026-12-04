@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.70.2",
+    "data": "2026-12-04T13:50:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Atalhos para o GuildStats",
+    "texto": "Na aba XP farmada do Painel há os botões \"Meu personagem\" e \"Ranking da minha vocação\", que abrem o GuildStats já no seu personagem e no ranking da sua vocação no seu mundo. Bom para quem está fora do top 1000 geral. No cartão do personagem também tem o link \"ranking no GuildStats\"."
+  },
+  {
     "versao": "1.70.1",
     "data": "2026-12-04T12:45:00-03:00",
     "tipo": "correcao",

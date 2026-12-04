@@ -324,7 +324,8 @@ function renderPersonagem() {
   const hh = S.hunts.filter((h) => h.data === hoje), xpHoje = hh.reduce((t, h) => t + (h.xp || 0), 0), profitHoje = hh.reduce((t, h) => t + h.profit, 0);
   el.innerHTML = `<div class="pt-saud">${p.primeiro_nome ? 'Olá, ' + esc(p.primeiro_nome) + '!' : 'Seu personagem'}</div>` +
     (p.personagem ? `<div class="char-nome">${esc(p.personagem)}</div><div class="char-info">${[p.vocacao, p.mundo].filter(Boolean).map(esc).join(' · ') || 'level e mundo aparecem quando o Tibia.com responder'}</div>` +
-      (p.level ? `<span class="char-lvl">Level ${fmt(p.level)}</span>` : '') : `<p class="muted">Informe seu personagem na página Conta.</p>`) +
+      (p.level ? `<span class="char-lvl">Level ${fmt(p.level)}</span>` : '') +
+      ((g) => g ? ` <a class="char-gs" href="${esc(g.rank || g.char)}" target="_blank" rel="noopener noreferrer" title="Sua posição no ranking da vocação no GuildStats">ranking no GuildStats ↗</a>` : '')(window.linkGuildstats?.(p)) : `<p class="muted">Informe seu personagem na página Conta.</p>`) +
     `<div class="pt-mini"><div><span>Profit hoje</span><b class="${cls(profitHoje)}">${fmt(profitHoje)}</b></div><div><span>Hunts hoje</span><b>${hh.length}</b></div></div>` +
     `<div class="pt-banco"><div class="pt-banco-topo"><span>Saldo no banco</span><span><button class="link" type="button" data-banco="historico">histórico</button> · <button class="link" type="button" data-banco="editar">editar</button></span></div>` +
     `<div class="pt-banco-valor">${fmt(p.banco)} <small>gp</small></div><div class="muted pt-banco-moedas">${moedas(p.banco || 0)}${p.preco_tc ? emTC(p.banco || 0) : ''}</div>` +

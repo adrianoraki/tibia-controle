@@ -10,6 +10,14 @@
   const numXp = (t) => { const d = String(t || '').replace(/\D/g, ''); return d && d.length <= 14 ? +d : null; };
   const dm = (iso) => `${iso.slice(8)}/${iso.slice(5, 7)}`;
   const FONTE = { exata: { nome: 'exata', cor: 'var(--verde)' }, hunts: { nome: 'das hunts', cor: 'var(--ouro)' }, minima: { nome: 'mínima', cor: 'var(--muted)' } };
+  // links para o GuildStats (só abrem o site deles; nada é lido de lá). voc: 1 knight, 2 paladin, 3 sorcerer, 4 druid, 6 monk
+  window.linkGuildstats = function (p) {
+    if (!p?.personagem) return null;
+    const v = String(p.vocacao || '').toLowerCase(), voc = { knight: 1, paladin: 2, sorcerer: 3, druid: 4, monk: 6 }[['knight', 'paladin', 'sorcerer', 'druid', 'monk'].find((k) => v.includes(k))];
+    const nome = encodeURIComponent(p.personagem).replace(/%20/g, '+');
+    return { char: 'https://guildstats.eu/character/' + nome,
+      rank: p.mundo ? 'https://guildstats.eu/ranking/experience/' + encodeURIComponent(p.mundo) + (voc ? '?voc=' + voc : '') : null };
+  };
   let carregado = false, carregando = false, modo = 'diario', alvoAtual = null;
   try { if (localStorage.getItem('tc_xp_modo') === 'acumulado') modo = 'acumulado'; } catch { /* sem storage */ }
 
@@ -121,7 +129,10 @@
     const topo = `<div class="card-topo xp-topo"><h2>XP farmada</h2><div class="xp-acoes"><div class="seg" role="group" aria-label="Tipo de gráfico">` +
       `<button type="button" data-xp-modo="diario" class="${modo === 'diario' ? 'ativo' : ''}" aria-pressed="${modo === 'diario'}">Diário</button>` +
       `<button type="button" data-xp-modo="acumulado" class="${modo === 'acumulado' ? 'ativo' : ''}" aria-pressed="${modo === 'acumulado'}">Acumulado</button></div>` +
-      `<button type="button" class="btn mini-btn" data-xp="informar" title="Copie o valor de Experience da janela Skills do jogo">✎ Informar XP do jogo</button></div></div>`;
+      `<button type="button" class="btn mini-btn" data-xp="informar" title="Copie o valor de Experience da janela Skills do jogo">✎ Informar XP do jogo</button></div></div>` +
+      (() => { const g = window.linkGuildstats(S.perfil); return g ? `<div class="xp-gs"><span class="muted">Fora do top 1000 do mundo? Veja sua posição na vocação e a XP do dia no GuildStats:</span>` +
+        `<a class="btn sec mini-btn" href="${esc(g.char)}" target="_blank" rel="noopener noreferrer">Meu personagem ↗</a>` +
+        (g.rank ? `<a class="btn sec mini-btn" href="${esc(g.rank)}" target="_blank" rel="noopener noreferrer">Ranking da minha vocação ↗</a>` : '') + `</div>` : ''; })();
     const largura = el.clientWidth || 900, W = Math.max(380, largura - 36 - (largura > 860 ? 250 : 0));
     let corpoGraf;
     const vip = premium(), janela = vip ? 30 : 7;
