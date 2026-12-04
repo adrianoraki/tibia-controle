@@ -40,6 +40,7 @@
       campo.type = o.campo.tipo || 'text'; campo.value = o.campo.valor ?? ''; campo.placeholder = o.campo.placeholder || '';
       campo.toggleAttribute('data-gold', !!o.campo.gold); campo.toggleAttribute('data-num', !!o.campo.num);
       campo.inputMode = o.campo.num ? 'numeric' : '';
+      if (o.campo.digitos) campo.dataset.digitos = o.campo.digitos; else delete campo.dataset.digitos;
     }
     el.classList.remove('hidden');
     document.addEventListener('keydown', esc, true);

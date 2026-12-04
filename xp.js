@@ -176,7 +176,7 @@
     if (!S.user) return;
     const a = atual();
     const v = await dialogo({ titulo: 'Sua XP no jogo', texto: 'No Tibia, abra a janela Skills e copie o número de Experience.\nCom ele o site mostra a % até o próximo level e a XP exata de cada dia.', ok: 'Salvar XP',
-      campo: { placeholder: 'ex: 970.999.044', num: true },
+      campo: { placeholder: 'ex: 1.970.999.044', num: true, digitos: 14 },
       validar: (x) => { const n = numXp(x); if (n == null || n > 1e13) return 'Digite só o número de Experience.';
         const l = levelDeExp(n); return a && Math.abs(l - a.level) > 30 ? `Esse número é de level ${l}, mas seu personagem está no ${a.level}. Confira.` : ''; } });
     if (v == null || v === false) return;

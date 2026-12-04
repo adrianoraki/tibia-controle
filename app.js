@@ -71,7 +71,7 @@ const emTC = (n) => { const pt = (typeof S !== 'undefined' && S.perfil?.preco_tc
 // enquanto digita: 200000 -> 200.000 (não mexe se tiver k/kk/cc/pc/gp ou decimal tipo 1,5)
 function pontuar(inp, soInteiro) {
   const v = inp.value;
-  if (soInteiro) { const d = v.replace(/\D/g, '').slice(0, 9); const f = d ? (+d).toLocaleString('pt-BR') : ''; if (f !== v) inp.value = f; return; }
+  if (soInteiro) { const d = v.replace(/\D/g, '').slice(0, +inp.dataset.digitos || 9); const f = d ? (+d).toLocaleString('pt-BR') : ''; if (f !== v) inp.value = f; return; }
   if (!/^-?[\d.,]+$/.test(v)) return;
   const partes = v.replace('-', '').split(/[.,]/);
   if (partes.length > 1 && partes[partes.length - 1].length < 3) return;   // pode ser decimal (1,5kk) ainda sendo digitado

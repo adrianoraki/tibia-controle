@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.70.1",
+    "data": "2026-12-04T12:45:00-03:00",
+    "tipo": "correcao",
+    "titulo": "XP do personagem acima de 1 bilhão",
+    "texto": "O campo \"Sua XP no jogo\" (aba XP farmada do Painel) travava em 9 números e não aceitava a XP de quem já passou de 999.999.999. Agora aceita o número inteiro da janela Skills."
+  },
+  {
     "versao": "1.70.0",
     "data": "2026-12-03T21:45:00-03:00",
     "tipo": "melhoria",
