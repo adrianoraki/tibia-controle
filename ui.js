@@ -57,6 +57,7 @@
     { id: 'medieval', nome: 'Medieval', cores: ['#1f1810', '#d9a94a'] },
     { id: 'moderno', nome: 'Moderno', cores: ['#11131d', '#8b5cf6'] },
     { id: 'vidro', nome: 'Vidro (cena de fantasia)', cores: ['#3a3f52', '#ffc46b'] },
+    { id: 'vidro-claro', nome: 'Vidro azul e branco', cores: ['#eaf1fb', '#1e66f5'] },
   ];
   const meta = document.querySelector('meta[name=theme-color]');
   const aplicar = (id) => {

@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.69.1",
+    "data": "2026-12-03T21:25:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Tema Vidro azul e branco",
+    "texto": "O efeito de vidro agora também tem uma versão clara, nas cores do tema azul e branco: escolha \"Vidro azul e branco\" no botão 🎨. E no celular, o Inventário voltou a mostrar \"Últimos movimentos\" embaixo da lista, sem espremer a tela."
+  },
+  {
     "versao": "1.69.0",
     "data": "2026-12-03T21:15:00-03:00",
     "tipo": "novo",
