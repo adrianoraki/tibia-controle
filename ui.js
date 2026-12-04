@@ -56,6 +56,7 @@
     { id: 'dourado', nome: 'Dourado (clássico)', cores: ['#1d1a15', '#e0b24c'] },
     { id: 'medieval', nome: 'Medieval', cores: ['#1f1810', '#d9a94a'] },
     { id: 'moderno', nome: 'Moderno', cores: ['#11131d', '#8b5cf6'] },
+    { id: 'vidro', nome: 'Vidro (cena de fantasia)', cores: ['#3a3f52', '#ffc46b'] },
   ];
   const meta = document.querySelector('meta[name=theme-color]');
   const aplicar = (id) => {

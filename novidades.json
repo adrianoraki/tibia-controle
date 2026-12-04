@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.69.0",
+    "data": "2026-12-03T21:15:00-03:00",
+    "tipo": "novo",
+    "titulo": "Novo tema: Vidro",
+    "texto": "Experimente o tema Vidro no botão 🎨 do topo: os painéis ficam como vidro fosco por cima de uma cena de fantasia, com o menu lateral e o topo flutuando. No celular ele fica mais leve para não pesar."
+  },
+  {
     "versao": "1.68.3",
     "data": "2026-12-03T20:10:00-03:00",
     "tipo": "correcao",
