@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.71.0",
+    "data": "2026-12-07T20:30:00-03:00",
+    "tipo": "novo",
+    "titulo": "Minhas Tibia Coins",
+    "texto": "No cartão do banco, no Painel, agora tem \"Minhas TC\": informe quantas Tibia Coins você tem e o site mostra quanto elas valem em gold pelo preço da TC. Ao usar \"Comprar TC\", a quantidade comprada já entra nas suas TC."
+  },
+  {
     "versao": "1.70.4",
     "data": "2026-12-07T12:00:00-03:00",
     "tipo": "melhoria",

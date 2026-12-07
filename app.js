@@ -354,6 +354,8 @@ function renderPersonagem() {
     `<div class="pt-banco-valor">${fmt(p.banco)} <small>gp</small></div><div class="muted pt-banco-moedas">${moedas(p.banco || 0)}${p.preco_tc ? emTC(p.banco || 0) : ''}</div>` +
     `<div class="pt-tc"><span class="pt-tc-ico" aria-hidden="true">🪙</span><span>1 TC = <b>${p.preco_tc ? fmt(p.preco_tc) + ' gp' : '—'}</b></span>` +
     `<button class="link" type="button" data-definir-tc>${p.preco_tc ? 'editar' : 'definir preço'}</button><button class="btn mini-btn pt-tc-btn" type="button" data-banco="tc">Comprar TC</button></div>` +
+    ((n) => `<div class="pt-minhas-tc"><span>Minhas TC: <b>${n == null ? '—' : fmt(n)}</b>${n > 0 && p.preco_tc ? ` <small class="muted">≈ ${fmt(n * p.preco_tc)} gp</small>` : ''}</span>` +
+      `<button class="link" type="button" data-banco="tc-saldo">${n == null ? 'informar' : 'editar'}</button></div>`)(minhasTC()) +
     `<form class="pt-banco-form" id="form-banco"><input name="valor" data-gold placeholder="ex: 500k, 50cc ou 500,000" autocomplete="off">` +
     `<button class="btn mini-btn" data-banco="mais">+ Depositar</button><button class="btn sec mini-btn" type="button" data-banco="menos">− Retirar</button></form></div>`;
 }
@@ -363,6 +365,7 @@ $('#card-char').addEventListener('click', async (e) => {
   if (acao === 'historico') return historicoBanco();
   if (acao === 'tc') return painelCompraTC();
   if (acao === 'tc-ok') return comprarTC();
+  if (acao === 'tc-saldo') return editarMinhasTC();
   if (acao === 'tc-fechar') return $('#card-char .tc-compra')?.remove();
   let novo;
   if (acao === 'editar') {
@@ -382,6 +385,23 @@ $('#card-char').addEventListener('click', async (e) => {
 });
 const ORIGEM_BANCO = { compra: '🛒', venda_market: '💰', venda_npc: '💰', gasto: '🧾', manual: '✎', compra_tc: '🪙' };
 // ---------- compra de Tibia Coin: o servidor tira o valor do banco, registra a compra e guarda o preço pago ----------
+// quantas Tibia Coins o jogador tem (guardado no perfil, profiles.analista.tc; só o dono edita)
+const minhasTC = () => { const n = S.perfil?.analista?.tc; return Number.isInteger(n) && n >= 0 ? n : null; };
+async function salvarMinhasTC(n) {
+  const novo = { ...(S.perfil.analista && typeof S.perfil.analista === 'object' ? S.perfil.analista : {}), tc: n };
+  const { error } = await sb.from('profiles').update({ analista: novo }).eq('id', S.user.id);
+  if (error) { erro(error); return false; }
+  S.perfil.analista = novo; return true;
+}
+async function editarMinhasTC() {
+  const atual = minhasTC();
+  const r = await dialogo({ titulo: 'Minhas Tibia Coins', texto: 'Quantas Tibia Coins você tem agora? (aparece no Store do jogo)', ok: 'Salvar',
+    campo: { valor: atual != null ? fmt(atual) : '', placeholder: 'ex: 1.250', num: true },
+    validar: (v) => { const n = +String(v).replace(/\D/g, ''); return String(v).trim() === '' || n > 1e7 ? 'Digite um número até 10.000.000.' : ''; } });
+  if (r == null) return;
+  const n = Math.floor(+String(r).replace(/\D/g, '') || 0);
+  if (await salvarMinhasTC(n)) { renderPersonagem(); toast(`Tibia Coins: ${fmt(n)}`); }
+}
 function painelCompraTC() {
   const box = $('#card-char .pt-banco'); let el = $('.tc-compra', box);
   if (el) return el.remove();
@@ -391,7 +411,7 @@ function painelCompraTC() {
     `<label>Preço de 1 TC (gp)<input name="preco" inputmode="numeric" placeholder="ex: 42.500" autocomplete="off" value="${S.perfil.preco_tc ? fmt(S.perfil.preco_tc) : ''}"></label></div>` +
     `<div class="tc-compra-res" aria-live="polite"></div>` +
     `<button class="btn mini-btn" type="submit" data-banco="tc-ok">Confirmar compra</button>` +
-    `<p class="dica">O valor sai do seu saldo no banco e fica no histórico. O preço que você pagou vira o preço atual da TC no site.</p>`;
+    `<p class="dica">O valor sai do seu saldo no banco e fica no histórico, e as TC entram em "Minhas TC". O preço que você pagou vira o preço atual da TC no site.</p>`;
   box.appendChild(el); el.qtd.focus(); calcTC();
 }
 function lerTC() {
@@ -413,6 +433,7 @@ async function comprarTC() {
   const { data, error } = await sb.rpc('comprar_tc', { p_qtd: qtd, p_preco: preco });
   if (error) return erro(error);
   S.perfil.banco = data.banco; S.perfil.preco_tc = data.preco_tc;
+  await salvarMinhasTC((minhasTC() || 0) + qtd); // a compra soma nas suas TC
   renderPersonagem(); renderPainel(); toast(`Compra registrada: ${fmt(qtd)} TC por ${fmt(total)} gp`);
 }
 $('#card-char').addEventListener('input', (e) => { if (e.target.closest('#form-tc')) calcTC(); });
