@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.70.4",
+    "data": "2026-12-07T12:00:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Aviso de conta criada em destaque",
+    "texto": "Depois de criar a conta, aparece um quadro verde avisando que a conta foi criada e para qual e-mail enviamos o link de confirmação (vale olhar o spam)."
+  },
+  {
     "versao": "1.70.3",
     "data": "2026-12-07T12:05:00-03:00",
     "tipo": "correcao",

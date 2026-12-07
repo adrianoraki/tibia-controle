@@ -759,3 +759,4 @@ span.bn-foto{display:grid;place-items:center;font-size:22px}
 /* mensagem do login/cadastro bem à vista */
 #msg-auth:not(:empty){padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);font-weight:600;line-height:1.4}
 #btn-auth:disabled{opacity:.75;cursor:progress}
+#msg-auth.ok:not(:empty){background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.55);color:inherit}

@@ -218,7 +218,7 @@ $('#form-auth').onsubmit = async (e) => {
 };
 async function enviarAuth(e) {
   const f = new FormData(e.target), email = f.get('email'), password = f.get('senha'), msg = $('#msg-auth');
-  msg.textContent = 'Aguarde...';
+  msg.textContent = 'Aguarde...'; msg.classList.remove('ok');
   if (modoAuth === 'entrar') {
     const { error } = await sb.auth.signInWithPassword({ email, password });
     msg.textContent = error ? 'E-mail ou senha incorretos (ou e-mail ainda não confirmado).' : '';
@@ -238,7 +238,7 @@ async function enviarAuth(e) {
     const { data, error } = await sb.auth.signUp({ email, password, options: { data: meta, emailRedirectTo: location.origin } });
     if (error) msg.textContent = erroAuthPt(error);
     else if (data?.user && Array.isArray(data.user.identities) && !data.user.identities.length) msg.textContent = 'Esse e-mail já tem conta. Use "Entrar" ou "Esqueci minha senha".';
-    else msg.textContent = data.session ? '' : 'Conta criada! Confirme pelo link que enviamos para o seu e-mail (olhe também o spam).';
+    else { msg.textContent = data.session ? '' : '✔ Conta criada! Enviamos um link de confirmação para ' + email + '. Abra o e-mail (olhe também o spam) e clique no link para entrar.'; msg.classList.toggle('ok', !data.session); }
   }
 }
 $('#btn-esqueci').onclick = async () => {
