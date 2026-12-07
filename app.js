@@ -193,8 +193,30 @@ async function checarPersonagem() {
 }
 $('#form-auth [name=personagem]').addEventListener('change', checarPersonagem);
 
+// erros do servidor de contas em português (o Supabase responde em inglês)
+function erroAuthPt(error) {
+  const m = String(error?.message || error || ''), c = String(error?.code || '');
+  if (/already registered|already exists|user_already_exists/i.test(m + c)) return 'Esse e-mail já tem conta. Use "Entrar" ou "Esqueci minha senha".';
+  if (/rate limit|too many|over_email_send_rate_limit|over_request_rate_limit/i.test(m + c)) return 'Muitas tentativas em pouco tempo. Espere alguns minutos e tente de novo.';
+  if (/sending (confirmation|magic link)|email.*send|smtp/i.test(m)) return 'Não conseguimos enviar o e-mail de confirmação agora. Tente de novo em alguns minutos.';
+  if (/database error/i.test(m)) return 'O servidor não conseguiu salvar a conta agora. Tente de novo em alguns minutos; se continuar, avise a gente pelo e-mail tibiahub.site@gmail.com.';
+  if (/invalid.*email|email.*invalid|email_address_invalid/i.test(m + c)) return 'Esse e-mail não parece válido. Confira e tente de novo.';
+  if (/weak|password should|pwned|weak_password/i.test(m + c)) return 'Essa senha é fraca. Use 8 ou mais caracteres misturando letras, números e símbolos.';
+  if (/signup.*(disabled|not allowed)/i.test(m)) return 'O cadastro está fechado no momento. Tente mais tarde.';
+  if (/failed to fetch|network|load failed/i.test(m)) return 'Sem conexão com o servidor. Confira sua internet e tente de novo.';
+  return 'Não deu para concluir agora (' + m.slice(0, 80) + '). Tente de novo.';
+}
+let authOcupado = false;
 $('#form-auth').onsubmit = async (e) => {
   e.preventDefault();
+  if (authOcupado) return;
+  const btn = $('#btn-auth'), txt = btn.textContent;
+  authOcupado = true; btn.disabled = true; btn.textContent = modoAuth === 'entrar' ? 'Entrando…' : 'Criando conta…';
+  try { await enviarAuth(e); }
+  catch (err) { $('#msg-auth').textContent = erroAuthPt(err); }
+  finally { authOcupado = false; btn.disabled = false; btn.textContent = txt; const m = $('#msg-auth'); if (m.textContent) m.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }
+};
+async function enviarAuth(e) {
   const f = new FormData(e.target), email = f.get('email'), password = f.get('senha'), msg = $('#msg-auth');
   msg.textContent = 'Aguarde...';
   if (modoAuth === 'entrar') {
@@ -214,15 +236,16 @@ $('#form-auth').onsubmit = async (e) => {
     const meta = { primeiro_nome: primeiro, personagem: c?.name || pers, aceitou_termos: 'true' };
     if (c) Object.assign(meta, { level: String(c.level), vocacao: c.vocation, mundo: c.world });
     const { data, error } = await sb.auth.signUp({ email, password, options: { data: meta, emailRedirectTo: location.origin } });
-    if (error) msg.textContent = error.message;
-    else msg.textContent = data.session ? '' : 'Conta criada! Confirme pelo link que enviamos para o seu e-mail.';
+    if (error) msg.textContent = erroAuthPt(error);
+    else if (data?.user && Array.isArray(data.user.identities) && !data.user.identities.length) msg.textContent = 'Esse e-mail já tem conta. Use "Entrar" ou "Esqueci minha senha".';
+    else msg.textContent = data.session ? '' : 'Conta criada! Confirme pelo link que enviamos para o seu e-mail (olhe também o spam).';
   }
-};
+}
 $('#btn-esqueci').onclick = async () => {
   const email = $('#form-auth [name=email]').value;
   if (!email) return ($('#msg-auth').textContent = 'Digite seu e-mail acima primeiro.');
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
-  $('#msg-auth').textContent = error ? error.message : 'Enviamos um link para redefinir sua senha.';
+  $('#msg-auth').textContent = error ? erroAuthPt(error) : 'Enviamos um link para redefinir sua senha.';
 };
 $('#btn-sair').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 

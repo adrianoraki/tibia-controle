@@ -756,3 +756,6 @@ span.bn-foto{display:grid;place-items:center;font-size:22px}
 .xp-gs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-4px 0 12px;font-size:12.5px}
 .xp-gs .btn{text-decoration:none}
 .char-gs{font-size:12px;margin-left:6px;color:var(--azul);text-decoration:underline;text-underline-offset:2px}
+/* mensagem do login/cadastro bem à vista */
+#msg-auth:not(:empty){padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);font-weight:600;line-height:1.4}
+#btn-auth:disabled{opacity:.75;cursor:progress}

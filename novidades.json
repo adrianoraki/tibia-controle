@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.70.3",
+    "data": "2026-12-07T12:05:00-03:00",
+    "tipo": "correcao",
+    "titulo": "Criar conta mostra o que aconteceu",
+    "texto": "Ao clicar em Criar conta (ou Entrar), o botão agora mostra \"Criando conta…\" e, se algo der errado, aparece uma mensagem clara em português logo abaixo, como e-mail já cadastrado, muitas tentativas seguidas ou servidor ocupado. Antes alguns erros não apareciam e parecia que o botão não funcionava."
+  },
+  {
     "versao": "1.70.2",
     "data": "2026-12-04T13:50:00-03:00",
     "tipo": "melhoria",
