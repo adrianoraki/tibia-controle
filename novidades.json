@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.71.1",
+    "data": "2026-12-11T21:30:00-03:00",
+    "tipo": "correcao",
+    "titulo": "Sobra da semana passada entra na semana seguinte",
+    "texto": "O saldo da meta das semanas anteriores do mês agora passa para a semana atual, tanto nas Metas quanto no Desempenho semana a semana. Na semana aberta aparece o cartão \"Semanas anteriores\" mostrando quanto veio e quais dias essa sobra cobriu. Como no mês, o saldo zera na virada do mês."
+  },
+  {
     "versao": "1.71.0",
     "data": "2026-12-07T20:30:00-03:00",
     "tipo": "novo",

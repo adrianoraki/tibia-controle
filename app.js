@@ -819,15 +819,17 @@ function renderPainel() {
   }
   const mt = metasDe(p);
   // semana e mês com a MESMA regra do saldo: meta diária × dias em que você caçou (o dia sem hunt não vira falta)
-  const metaSaldo = (rot, desde, cheia, qtdDias) => {
+  const metaSaldo = (rot, desde, cheia, qtdDias, ini = 0) => {
     const hs = S.hunts.filter((h) => h.data >= desde && h.data <= hoje), feito = hs.reduce((a, h) => a + h.profit, 0), jog = new Set(hs.map((h) => h.data)).size;
     if (!md) return meta(rot, feito, 0);
-    const alvo = md * jog, d = feito - alvo, pct = alvo ? Math.min(100, Math.max(0, (feito / alvo) * 100)) : 0;
-    const txt = !jog ? 'nenhum dia com hunt ainda' : Math.abs(d) < 1000 ? '✅ em dia' : d > 0 ? `✅ sobra ${fmtC(d)}` : `⚠️ falta ${fmtC(-d)}`;
+    const alvo = md * jog, d = feito - alvo + ini, pct = alvo ? Math.min(100, Math.max(0, ((feito + Math.max(0, ini)) / alvo) * 100)) : 0;
+    const txt = !jog && Math.abs(ini) < 1000 ? 'nenhum dia com hunt ainda' : Math.abs(d) < 1000 ? '✅ em dia' : d > 0 ? `✅ sobra ${fmtC(d)}` : `⚠️ falta ${fmtC(-d)}`;
     return `<div class="meta"><div class="topo-meta"><span>${rot}: <b>${fmt(feito)}</b> / ${fmt(alvo)} <small class="muted">(${fmtC(md)} × ${jog} dia${jog === 1 ? '' : 's'} com hunt)</small></span><span class="${d >= -999 ? 'pos' : 'neg'}">${txt}</span></div>
-      <div class="barra"><div class="${d >= -999 && jog ? 'ok' : ''}" style="width:${pct}%"></div></div><small class="muted ms-ajuste">se caçar todos os ${qtdDias} dias: ${fmtC(cheia)}</small></div>`;
+      <div class="barra"><div class="${d >= -999 && jog ? 'ok' : ''}" style="width:${pct}%"></div></div><small class="muted ms-ajuste">${Math.abs(ini) > 999 ? `inclui ${ini > 0 ? 'sobra' : 'falta'} de ${fmtC(Math.abs(ini))} das semanas anteriores do mês · ` : ''}se caçar todos os ${qtdDias} dias: ${fmtC(cheia)}</small></div>`;
   };
-  $('#metas').innerHTML = blocoDia + metaSaldo('Semana', iniSemana, mt.semana, 7) + metaSaldo('Mês', iniMes, mt.mes, mt.diasMes);
+  // a semana herda o saldo das semanas anteriores do mesmo mês
+  const iniSem = !md || iniSemana <= iniMes ? 0 : (() => { const hs = S.hunts.filter((h) => h.data >= iniMes && h.data < iniSemana); return hs.reduce((a, h) => a + h.profit, 0) - md * new Set(hs.map((h) => h.data)).size; })();
+  $('#metas').innerHTML = blocoDia + metaSaldo('Semana', iniSemana, mt.semana, 7, iniSem) + metaSaldo('Mês', iniMes, mt.mes, mt.diasMes);
   const f = $('#form-metas');
   if (document.activeElement !== f.meta_diaria) f.meta_diaria.value = p.meta_diaria ? fmt(p.meta_diaria) : '';
   { const c = $('#metas-calc'); if (c) c.innerHTML = mt.dia ? `Semana: <b>${fmt(mt.semana)}</b> · Mês: <b>${fmt(mt.mes)}</b> <small class="muted">(calculadas da diária)</small>` : '<span class="muted">A semanal e a mensal saem da diária.</span>'; }

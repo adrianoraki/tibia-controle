@@ -762,3 +762,4 @@ span.bn-foto{display:grid;place-items:center;font-size:22px}
 #msg-auth.ok:not(:empty){background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.55);color:inherit}
 .pt-minhas-tc{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px}
 .pt-minhas-tc b{font-size:14px}
+.ds-dia.ds-herdado{border-style:dashed}

@@ -103,32 +103,36 @@
     const meses = []; for (let k = 5; k >= 0; k--) { const d = new Date(Date.UTC(+hoje.slice(0, 4), +hoje.slice(5, 7) - 1 - k, 1)), d0 = d.toISOString().slice(0, 10), d1 = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).toISOString().slice(0, 10); meses.push({ de: d0, nome: `${MESES[d.getUTCMonth()]}/${String(d.getUTCFullYear()).slice(2)}`, ...somar(m, d0, d1) }); }
     // vs meta igual ao saldo da meta diária: profit das hunts − meta diária × dias com hunt (dia sem jogar não conta como falta)
     const md = metasDe(S.perfil).dia;
-    const vsMeta = (r) => { if (!md) return '<span class="muted">defina</span>'; if (!r.diasHunt) return '<span class="muted">—</span>'; const alvo = md * r.diasHunt, d = r.hunts - alvo;
+    // semana herda o saldo das semanas anteriores do mesmo mês (o saldo da meta zera todo mês, igual às Metas)
+    const herdado = (de0) => { if (!md) return 0; let s = 0; for (let k = de0.slice(0, 8) + '01'; k < de0; k = somaDia(k, 1)) { const x = m.get(k); if (x && x.nHunts) s += x.hunts - md; } return s; };
+    const vsMeta = (r, ini = 0) => { if (!md) return '<span class="muted">defina</span>'; if (!r.diasHunt && !ini) return '<span class="muted">—</span>'; const alvo = md * r.diasHunt, d = r.hunts - alvo + ini;
       return `<span title="Meta: ${fmt(md)} × ${r.diasHunt} dia${r.diasHunt > 1 ? 's' : ''} com hunt = ${fmt(alvo)}">${Math.abs(d) < 1000 ? '<span class="pos">em dia</span>' : d > 0 ? `<span class="pos">sobra ${fmtC(d)}</span>` : `<span class="neg">falta ${fmtC(-d)}</span>`}<small class="muted"> · ${r.diasHunt}d</small></span>`; };
     // detalhe de um período: cada dia com o profit e se bateu a meta (mesma regra do saldo: só dias com hunt contam)
-    const detalhe = (de0, ate0, soMov) => {
+    const detalhe = (de0, ate0, soMov, ini = 0) => {
+      const dmx = (k) => (k === 'ant' ? 'semanas anteriores' : dm(k));
       // 1ª passada: quem cobriu quem (a falta de um dia é paga pela sobra de dias antes ou depois, na ordem)
       const lista = []; for (let k = de0; k <= ate0 && k <= hoje; k = somaDia(k, 1)) { const x = m.get(k) || vazio; if (soMov && !x.nHunts && !x.market && !x.gastos) continue; lista.push([k, x]); }
       const nota = new Map(), add = (k, t) => (nota.get(k) || nota.set(k, []).get(k)).push(t);
       if (md) {
         const creditos = [], dividas = [], todos = [];
+        if (ini > 999) { const c = { k: 'ant', v: ini }; creditos.push(c); todos.push(c); } else if (ini < -999) dividas.push({ k: 'ant', v: -ini, total: -ini });
         for (const [k, x] of lista) {
           if (!x.nHunts) continue; const d = x.hunts - md;
           if (d < -999) {
             let falta = -d; const de = [];
             while (falta > 0 && creditos.length) { const c = creditos[0], v = Math.min(falta, c.v); c.v -= v; falta -= v; de.push([c.k, v]); add(c.k, `<span class="pos">usou ${fmtC(v)} para cobrir ${dm(k)}</span>`); if (c.v <= 0) creditos.shift(); }
-            if (de.length) add(k, `<span class="pos">✓ ${fmtC(-d - falta)} coberto pela sobra de ${de.map(([kk]) => dm(kk)).join(', ')}</span>`);
+            if (de.length) add(k, `<span class="pos">✓ ${fmtC(-d - falta)} coberto pela sobra de ${de.map(([kk]) => dmx(kk)).join(', ')}</span>`);
             if (falta > 0) dividas.push({ k, v: falta, total: falta });
           } else if (d > 999) {
             let sobra = d;
-            while (sobra > 0 && dividas.length) { const q = dividas[0], v = Math.min(sobra, q.v); q.v -= v; sobra -= v; add(k, `<span class="pos">cobriu ${fmtC(v)} que faltou em ${dm(q.k)}</span>`); add(q.k, `<span class="pos">✓ ${fmtC(v)} coberto em ${dm(k)}</span>`); if (q.v <= 0) dividas.shift(); }
+            while (sobra > 0 && dividas.length) { const q = dividas[0], v = Math.min(sobra, q.v); q.v -= v; sobra -= v; add(k, `<span class="pos">cobriu ${fmtC(v)} que faltou em ${dmx(q.k)}</span>`); add(q.k, `<span class="pos">✓ ${fmtC(v)} coberto em ${dm(k)}</span>`); if (q.v <= 0) dividas.shift(); }
             if (sobra > 0) { const c = { k, v: sobra }; creditos.push(c); if (sobra < d) todos.push(c); else todos.push(c); } else todos.push({ k, v: 0 });
           }
         }
         for (const q of dividas) if (q.v > 0) add(q.k, `<span class="neg">ainda falta ${fmtC(q.v)}</span>`);
         for (const c of todos) add(c.k, c.v > 0 ? `<b class="ds-livre">= sobra livre +${fmtC(c.v)}</b>` : '<span class="muted">= toda a sobra foi usada</span>');
       }
-      const dias = []; let saldo = 0, bateu = 0, jogou = 0, tot = 0, melhor = null, pior = null;
+      const dias = []; let saldo = ini, bateu = 0, jogou = 0, tot = 0, melhor = null, pior = null;
       for (const [k, x] of lista) {
         const dia = `${DIAS[new Date(k + 'T12:00Z').getUTCDay()]} ${dm(k)}${k === hoje ? ' <small class="ds-hoje">hoje</small>' : ''}`;
         if (!x.nHunts) { dias.push(`<div class="ds-dia vazio"><div class="ds-dia-cab"><b>${dia}</b></div><span class="ds-dia-v muted">—</span><small class="muted">sem hunt · não conta para a meta</small></div>`); continue; }
@@ -145,18 +149,21 @@
           <small class="muted">${x.nHunts} hunt${x.nHunts > 1 ? 's' : ''} · loot ${fmtC(x.loot)} − supplies ${fmtC(x.supplies)}${x.npc ? ` · NPC ${fmtC(x.npc)}` : ''}</small>
           ${md ? `<small class="ds-saldo-ac ${saldo >= 0 ? 'pos' : 'neg'}">saldo até aqui ${saldo >= 0 ? '+' : '−'}${fmtC(Math.abs(saldo))}</small>` : ''}</div>`);
       }
+      if (Math.abs(ini) > 999 && md) dias.unshift(`<div class="ds-dia ds-herdado ${ini > 0 ? 'ok' : 'nao'}"><div class="ds-dia-cab"><b>Semanas anteriores</b><span class="ds-pill ${ini > 0 ? 'ok' : 'nao'}">${ini > 0 ? 'sobra' : 'falta'} ${fmtC(Math.abs(ini))}</span></div>
+          <small class="muted">saldo da meta deste mês até ${dm(somaDia(de0, -1))}, que entra nesta semana</small>
+          ${(nota.get('ant') || []).map((t) => `<small class="ds-nota">${t}</small>`).join('')}</div>`);
       if (!dias.length) return '<p class="muted">Nenhum dia com movimento nesse período.</p>';
       const alvo = md * jogou, topo = !jogou ? '' : `<div class="ds-det-resumo">
-        ${md ? `<div class="ds-det-saldo ${saldo >= -999 ? 'pos' : 'neg'}"><small>Saldo da meta no período</small><b>${Math.abs(saldo) < 1000 ? 'em dia' : `${saldo > 0 ? 'sobra livre +' : 'falta −'}${fmtC(Math.abs(saldo))}`}</b><small class="muted">${fmtC(tot)} de ${fmtC(alvo)} (${fmtC(md)} × ${jogou} dia${jogou > 1 ? 's' : ''})</small></div>` : '<div class="ds-det-saldo"><small>Defina a meta diária para ver o saldo</small></div>'}
+        ${md ? `<div class="ds-det-saldo ${saldo >= -999 ? 'pos' : 'neg'}"><small>Saldo da meta no período</small><b>${Math.abs(saldo) < 1000 ? 'em dia' : `${saldo > 0 ? 'sobra livre +' : 'falta −'}${fmtC(Math.abs(saldo))}`}</b><small class="muted">${fmtC(tot)} de ${fmtC(alvo)} (${fmtC(md)} × ${jogou} dia${jogou > 1 ? 's' : ''})${Math.abs(ini) > 999 ? ` ${ini > 0 ? '+' : '−'} ${fmtC(Math.abs(ini))} das semanas anteriores` : ''}</small></div>` : '<div class="ds-det-saldo"><small>Defina a meta diária para ver o saldo</small></div>'}
         <div><small class="muted">Bateu a meta</small><b>${md ? `${bateu} de ${jogou} dias` : '—'}</b></div>
         <div><small class="muted">Média por dia jogado</small><b>${fmtC(Math.round(tot / jogou))}</b></div>
         <div><small class="muted">Melhor dia</small><b class="pos">${fmtC(melhor.v)} <small class="muted">${dm(melhor.k)}</small></b></div>
         ${jogou > 1 ? `<div><small class="muted">Pior dia</small><b class="${cls(pior.v)}">${fmtC(pior.v)} <small class="muted">${dm(pior.k)}</small></b></div>` : ''}</div>`;
       return topo + `<div class="ds-dias">${dias.join('')}</div>`;
     };
-    const linhaTab = (r, rot, de0, ate0, soMov) => { const ch = `${de0}:${ate0}`, ab = ABERTOS.has(ch);
+    const linhaTab = (r, rot, de0, ate0, soMov) => { const ch = `${de0}:${ate0}`, ab = ABERTOS.has(ch), ini = ate0 === somaDia(de0, 6) ? herdado(de0) : 0;
       return `<tr class="ds-lin ${ab ? 'aberta' : ''}"><td><button type="button" class="ds-abrir" data-ds-abrir="${ch}" aria-expanded="${ab}">${ab ? '▾' : '▸'} ${rot}</button></td><td class="num">${r.nHunts || '—'}</td><td class="num">${r.loot ? fmt(r.loot) : '—'}</td><td class="num">${r.supplies + r.gastos ? `<span class="neg" title="Supplies das hunts: ${fmt(r.supplies)}${r.gastos ? ` · gastos extras: ${fmt(r.gastos)}` : ''}">−${fmt(r.supplies + r.gastos)}</span>` : '—'}</td><td class="num ${cls(r.market)}">${r.market ? fmt(r.market) : '—'}</td><td class="num">${r.npc ? fmt(r.npc) : '—'}</td>` +
-      `<td class="num ${cls(r.resultado)}"><b>${fmt(r.resultado)}</b></td><td class="num">${r.positivos}<span class="muted">/${r.dias}</span></td><td class="num">${vsMeta(r)}</td></tr>${ab ? `<tr class="ds-det"><td colspan="9">${detalhe(de0, ate0, soMov)}</td></tr>` : ''}`; };
+      `<td class="num ${cls(r.resultado)}"><b>${fmt(r.resultado)}</b></td><td class="num">${r.positivos}<span class="muted">/${r.dias}</span></td><td class="num">${vsMeta(r, ini)}</td></tr>${ab ? `<tr class="ds-det"><td colspan="9">${detalhe(de0, ate0, soMov, ini)}</td></tr>` : ''}`; };
     const cab = '<tr><th>Período</th><th class="num">Hunts</th><th class="num" title="Loot anotado nas hunts">Loot</th><th class="num" title="Supplies das hunts + gastos extras">Gastos</th><th class="num" title="Lucro do que você comprou no Market e vendeu no NPC, no dia em que marcou a venda">Lucro Market</th><th class="num" title="O que entrou no banco vendendo ao NPC (já está dentro do loot)">Vendido NPC</th><th class="num" title="Loot − gastos (supplies + extras) + lucro do Market = seu lucro de verdade">Resultado</th><th class="num" title="Dias com resultado positivo / dias com movimento">Dias +</th><th class="num" title="Profit das hunts menos a meta diária vezes os dias com hunt (igual ao saldo das Metas)">Meta (saldo)</th></tr>';
 
     el.innerHTML = `<div class="card-topo"><h2>Desempenho</h2><div class="seg" role="group" aria-label="Período">` +
