@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.72.0",
+    "data": "2026-12-12T19:30:00-03:00",
+    "tipo": "novo",
+    "titulo": "Cartão \"Esta semana\" e resumo mais compacto",
+    "texto": "Na aba Profit do Painel entrou o cartão \"Esta semana\", com todo o lucro das hunts desde segunda, a meta da semana (já contando a sobra das semanas anteriores do mês), as hunts da semana e a média por hunt. Os quatro cartões ficaram menores e cabem lado a lado."
+  },
+  {
     "versao": "1.71.1",
     "data": "2026-12-11T21:30:00-03:00",
     "tipo": "correcao",

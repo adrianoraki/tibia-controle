@@ -772,7 +772,22 @@ function renderPainel() {
     return `<svg class="pn-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Lucro acumulado no mês"><polygon points="0,${Y(mn)} ${pts} ${W},${Y(mn)}" fill="${corTema('--ouro')}" opacity=".14"/><polyline points="${pts}" fill="none" stroke="${corTema('--ouro')}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; })();
   const parte = (rot, v, c) => (v ? `<span class="pn-parte"><i class="${c}"></i>${rot} <b class="${cls(v)}">${v > 0 && c !== 'g' ? '+' : ''}${fmt(v)}</b></span>` : '');
   const linhas = (arr) => arr.filter(Boolean).map(([r, v]) => `<div class="pn-linha"><span>${r}</span><b>${v}</b></div>`).join('');
-  $('#kpis').innerHTML = `<div class="pn-bloco pn-mes"><div class="pn-tit">Este mês</div>
+  // esta semana (segunda a domingo): lucro das hunts e a meta com a sobra das semanas anteriores do mês
+  const hSem = S.hunts.filter((h) => h.data >= iniSemana && h.data <= hoje), jogSem = new Set(hSem.map((h) => h.data)).size;
+  const blocoSemana = (() => {
+    const md0 = p.meta_diaria || 0;
+    let metaHTML = '';
+    if (md0) {
+      const hAnt = iniSemana > iniMes ? S.hunts.filter((h) => h.data >= iniMes && h.data < iniSemana) : [];
+      const ini = hAnt.length ? hAnt.reduce((a, h) => a + h.profit, 0) - md0 * new Set(hAnt.map((h) => h.data)).size : 0;
+      const alvo = md0 * jogSem, d = pSem - alvo + ini;
+      if (jogSem || Math.abs(ini) > 999) metaHTML = `<div class="pn-meta"><span title="${Math.abs(ini) > 999 ? `inclui ${ini > 0 ? 'sobra' : 'falta'} de ${fmtC(Math.abs(ini))} das semanas anteriores do mês` : ''}">Meta (${fmtC(md0)} × ${jogSem} dia${jogSem === 1 ? '' : 's'})${Math.abs(ini) > 999 ? ` ${ini > 0 ? '+' : '−'}${fmtC(Math.abs(ini))} ant.` : ''}</span><b class="${d >= -999 ? 'pos' : 'neg'}">${Math.abs(d) < 1000 ? 'em dia' : d > 0 ? `sobra ${fmtC(d)}` : `falta ${fmtC(-d)}`}</b><div class="barra"><div class="${d >= -999 ? 'ok' : ''}" style="width:${alvo ? Math.min(100, Math.max(0, ((pSem + Math.max(0, ini)) / alvo) * 100)) : 100}%"></div></div></div>`;
+    }
+    return `<div class="pn-bloco pn-sem"><div class="pn-tit">Esta semana</div>
+      <div class="pn-num ${cls(pSem)}">${fmt(pSem)}<small> gp</small></div><div class="pn-sub">lucro das hunts desde segunda, ${iniSemana.slice(8, 10)}/${iniSemana.slice(5, 7)}</div>
+      ${metaHTML}${linhas([['Hunts na semana', fmt(hSem.length)], hSem.length && ['Média por hunt', `<span class="${cls(pSem)}">${fmtC(Math.round(pSem / hSem.length))}</span>`]])}</div>`;
+  })();
+  $('#kpis').innerHTML = blocoSemana + `<div class="pn-bloco pn-mes"><div class="pn-tit">Este mês</div>
       <div class="pn-num ${cls(resultadoMes)}">${fmt(resultadoMes)}<small> gp</small></div>
       <div class="pn-sub">${varMes == null ? 'resultado do mês' : `<span class="${varMes >= 0 ? 'pos' : 'neg'}">${varMes >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(varMes))}%</span> vs. o mesmo período do mês passado`}</div>
       ${tradeMes || gastosMes ? `<div class="pn-partes">${parte('Hunts', pMes, 'h')}${parte('Market → NPC', tradeMes, 'm')}${gastosMes ? parte('Gastos', -gastosMes, 'g') : ''}</div>` : ''}
