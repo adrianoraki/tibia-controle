@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.74.0",
+    "data": "2026-12-13T09:00:00-03:00",
+    "tipo": "novo",
+    "titulo": "Relatório detalhado ao clicar nos cartões do Profit",
+    "texto": "Clique em Hoje, Esta semana ou Este mês para abrir um relatório: lucro, loot, supplies, vendas ao NPC, lucro por hora e meta (com a sobra de antes), além do dia a dia, a lista de hunts e a lista de vendas ao NPC do período. Em \"Seu ritmo\" o relatório mostra o lucro por hora de cada local de hunt. O Desempenho também ficou no mesmo tamanho compacto, com os 6 números numa linha só, e os valores dos cartões não cortam mais."
+  },
+  {
     "versao": "1.73.0",
     "data": "2026-12-13T08:45:00-03:00",
     "tipo": "novo",

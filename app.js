@@ -790,29 +790,29 @@ function renderPainel() {
       const alvo = md0 * jogSem, d = pSem - alvo + ini;
       if (jogSem || Math.abs(ini) > 999) metaHTML = `<div class="pn-meta"><span title="${Math.abs(ini) > 999 ? `inclui ${ini > 0 ? 'sobra' : 'falta'} de ${fmtC(Math.abs(ini))} das semanas anteriores do mês` : ''}">Meta (${fmtC(md0)} × ${jogSem} dia${jogSem === 1 ? '' : 's'})${Math.abs(ini) > 999 ? ` ${ini > 0 ? '+' : '−'}${fmtC(Math.abs(ini))} ant.` : ''}</span><b class="${d >= -999 ? 'pos' : 'neg'}">${Math.abs(d) < 1000 ? 'em dia' : d > 0 ? `sobra ${fmtC(d)}` : `falta ${fmtC(-d)}`}</b><div class="barra"><div class="${d >= -999 ? 'ok' : ''}" style="width:${alvo ? Math.min(100, Math.max(0, ((pSem + Math.max(0, ini)) / alvo) * 100)) : 100}%"></div></div></div>`;
     }
-    return `<div class="pn-bloco pn-sem"><div class="pn-tit">Esta semana</div>
+    return `<div class="pn-bloco pn-sem pn-clica" data-relat="semana" role="button" tabindex="0" title="Ver relatório da semana"><div class="pn-tit">Esta semana <span class="pn-ver">ver detalhes ›</span></div>
       <div class="pn-num ${cls(pSem)}">${fmt(pSem)}<small> gp</small></div><div class="pn-sub">lucro das hunts desde segunda, ${iniSemana.slice(8, 10)}/${iniSemana.slice(5, 7)}</div>
-      ${metaHTML}${linhas([['Hunts na semana', fmt(hSem.length)], vNpcSem && ['Vendido ao NPC na semana', `<span class="pos">${fmt(vNpcSem)}</span>`], hSem.length && ['Média por hunt', `<span class="${cls(pSem)}">${fmtC(Math.round(pSem / hSem.length))}</span>`]])}</div>`;
+      ${metaHTML}${linhas([['Hunts na semana', fmt(hSem.length)], vNpcSem && ['Vendido ao NPC', `<span class="pos">${fmtC(vNpcSem)}</span>`], hSem.length && ['Média por hunt', `<span class="${cls(pSem)}">${fmtC(Math.round(pSem / hSem.length))}</span>`]])}</div>`;
   })();
-  const blocoHoje = `<div class="pn-bloco pn-hoje"><div class="pn-tit">Hoje</div>
+  const blocoHoje = `<div class="pn-bloco pn-hoje pn-clica" data-relat="hoje" role="button" tabindex="0" title="Ver relatório de hoje"><div class="pn-tit">Hoje <span class="pn-ver">ver detalhes ›</span></div>
       <div class="pn-num ${cls(pHoje)}">${fmt(pHoje)}<small> gp</small></div><div class="pn-sub">lucro das hunts hoje</div>
       ${linhas([['Hunts hoje', hHoje.length ? `${fmt(hHoje.length)} <small class="muted">· ${fmtC(hHoje.reduce((t, h) => t + (h.loot || 0), 0))} de loot</small>` : '0'],
-        ['Vendido ao NPC hoje', vNpcHoje ? `<span class="pos">${fmt(vNpcHoje)}</span> <small class="muted">· ${fmt(npcHoje.length)} venda${npcHoje.length === 1 ? '' : 's'}</small>` : '<span class="muted">—</span>'],
+        ['Vendido ao NPC hoje', vNpcHoje ? `<span class="pos">${fmtC(vNpcHoje)}</span> <small class="muted">· ${fmt(npcHoje.length)}x</small>` : '<span class="muted">—</span>'],
         tradeHoje && ['Lucro Market → NPC hoje', `<span class="${cls(tradeHoje)}">${fmt(tradeHoje)}</span>`],
         gastosHoje && ['Gastos extras hoje', `<span class="neg">−${fmt(gastosHoje)}</span>`]])}
       ${vNpcHoje ? '<small class="muted pn-obs">A venda ao NPC é o loot virando gold no banco: não soma de novo no lucro.</small>' : ''}</div>`;
-  $('#kpis').innerHTML = blocoHoje + blocoSemana + `<div class="pn-bloco pn-mes"><div class="pn-tit">Este mês</div>
+  $('#kpis').innerHTML = blocoHoje + blocoSemana + `<div class="pn-bloco pn-mes pn-clica" data-relat="mes" role="button" tabindex="0" title="Ver relatório do mês"><div class="pn-tit">Este mês <span class="pn-ver">ver detalhes ›</span></div>
       <div class="pn-num ${cls(resultadoMes)}">${fmt(resultadoMes)}<small> gp</small></div>
       <div class="pn-sub">${varMes == null ? 'resultado do mês' : `<span class="${varMes >= 0 ? 'pos' : 'neg'}">${varMes >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(varMes))}%</span> vs. o mesmo período do mês passado`}</div>
       ${tradeMes || gastosMes ? `<div class="pn-partes">${parte('Hunts', pMes, 'h')}${parte('Market → NPC', tradeMes, 'm')}${gastosMes ? parte('Gastos', -gastosMes, 'g') : ''}</div>` : ''}
       ${(() => { const md0 = p.meta_diaria || 0; if (!md0) return ''; const jog = new Set(hMes.map((h) => h.data)).size, alvo = md0 * jog, d = pMes - alvo; if (!jog) return '';
         return `<div class="pn-meta"><span>Meta do mês (${fmtC(md0)} × ${jog} dia${jog === 1 ? '' : 's'} com hunt)</span><b class="${d >= -999 ? 'pos' : 'neg'}">${Math.abs(d) < 1000 ? 'em dia' : d > 0 ? `sobra ${fmtC(d)}` : `falta ${fmtC(-d)}`}</b><div class="barra"><div class="${d >= -999 ? 'ok' : ''}" style="width:${Math.min(100, Math.max(0, (pMes / alvo) * 100))}%"></div></div></div>`; })()}
-      ${linhas([lootNpc && ['Vendido ao NPC no mês', `<span class="pos">${fmt(lootNpc)}</span>`]])}
+      ${linhas([lootNpc && ['Vendido ao NPC', `<span class="pos">${fmtC(lootNpc)}</span>`]])}
 </div>
-    <div class="pn-bloco"><div class="pn-tit">Seu ritmo</div>
+    <div class="pn-bloco pn-clica" data-relat="ritmo" role="button" tabindex="0" title="Ver o ritmo por local de hunt"><div class="pn-tit">Seu ritmo <span class="pn-ver">ver detalhes ›</span></div>
       <div class="pn-num">${porHora == null ? '—' : fmtC(Math.round(porHora))}<small> /hora</small></div><div class="pn-sub">lucro médio por hora de hunt</div>
       ${custoRealHTML(porHora, gastosMes, hMes)}
-      ${linhas([hMes.length && ['Média por hunt no mês', `<span class="${cls(pMes)}">${fmtC(Math.round(pMes / hMes.length))}</span>`], ['Hunts no mês', fmt(hMes.length)], melhor && ['Melhor hunt do mês', `${esc(melhor.local)} · <span class="${cls(melhor.profit)}">${fmtC(melhor.profit)}</span>`], ['Profit desde o começo', `<span class="${cls(total)}">${fmtC(total)}</span> <small class="muted">${fmt(S.hunts.length)} hunts</small>`], tradeTotal && ['Lucro Market → NPC (total)', `<span class="${cls(tradeTotal)}">${fmtC(tradeTotal)}</span>`]])}</div>`;
+      ${linhas([hMes.length && ['Média por hunt no mês', `<span class="${cls(pMes)}">${fmtC(Math.round(pMes / hMes.length))}</span>`], ['Hunts no mês', fmt(hMes.length)], melhor && ['Melhor hunt do mês', `${esc(melhor.local)} · <span class="${cls(melhor.profit)}">${fmtC(melhor.profit)}</span>`], ['Desde o começo', `<span class="${cls(total)}">${fmtC(total)}</span>`], tradeTotal && ['Lucro Market → NPC (total)', `<span class="${cls(tradeTotal)}">${fmtC(tradeTotal)}</span>`]])}</div>`;
   const meta = (rot, atual, alvo) => {
     const pct = alvo > 0 ? Math.min(100, Math.max(0, (atual / alvo) * 100)) : 0;
     const txt = !alvo ? 'defina a meta' : atual >= alvo ? '✅ batida!' : `faltam ${fmt(alvo - atual)}`;
@@ -1390,4 +1390,79 @@ sb.auth.getSession().then(({ data }) => { if (!data.session) $('#tela-auth').cla
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-pn-aba]'); if (b) abrir(b.dataset.pnAba); });
   let ini = 'resumo'; try { ini = localStorage.getItem('tc_pn_aba') || 'resumo'; } catch { /* ok */ }
   abrir(ini);
+})();
+
+
+// ===== Relatório detalhado ao clicar nos cartões do Profit (Hoje, Esta semana, Este mês, Seu ritmo) =====
+(() => {
+  const diaLoc = (iso) => { const d = new Date(iso); if (isNaN(d)) return ''; d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const horaLoc = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+  const dur = (m) => (m ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : '—');
+  const diaSem = (k) => ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(k + 'T12:00').getDay()];
+  let el = null;
+  function fechar() { if (!el) return; el.remove(); el = null; document.removeEventListener('keydown', tecla, true); }
+  function tecla(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); } }
+  function abrir(titulo, corpo) {
+    fechar();
+    el = document.createElement('div'); el.className = 'dlg relat'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.innerHTML = `<div class="dlg-caixa relat-caixa"><div class="relat-topo"><h3>${titulo}</h3><button type="button" class="mm-modal-x" data-relat-fechar aria-label="Fechar">✕</button></div><div class="relat-corpo">${corpo}</div></div>`;
+    document.body.appendChild(el);
+    el.addEventListener('mousedown', (e) => { if (e.target === el) fechar(); });
+    el.addEventListener('click', (e) => { if (e.target.closest('[data-relat-fechar]')) fechar(); });
+    document.addEventListener('keydown', tecla, true);
+    el.querySelector('[data-relat-fechar]').focus();
+  }
+  const chip = (rot, v, c = '') => `<div class="relat-chip"><small>${rot}</small><b class="${c}">${v}</b></div>`;
+  const tabela = (cab, linhas, vazio) => (linhas.length ? `<div class="relat-tab"><table><thead><tr>${cab.map((c) => `<th${/^[#$]/.test(c) ? ' class="num"' : ''}>${c.replace(/^[#$]/, '')}</th>`).join('')}</tr></thead><tbody>${linhas.join('')}</tbody></table></div>` : `<p class="muted">${vazio}</p>`);
+
+  function periodo(de, ate, titulo) {
+    const hs = S.hunts.filter((h) => h.data >= de && h.data <= ate).sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : b.id - a.id));
+    const vs = (S.vendasNpc || []).filter((v) => { const k = diaLoc(v.criado_em); return k >= de && k <= ate; });
+    const gs = S.gastos.filter((g) => g.data >= de && g.data <= ate);
+    const cs = S.compras.filter((c) => { const k = diaLoc(c.created_at || ''); return k >= de && k <= ate; }).map((c) => ({ c, r: calcCompra(c) })).filter((x) => x.r.realizado);
+    const soma = (arr, f) => arr.reduce((t, x) => t + (f(x) || 0), 0);
+    const lucro = soma(hs, (h) => h.profit), loot = soma(hs, (h) => h.loot), sup = soma(hs, (h) => h.gasto), min = soma(hs, (h) => h.duracao_min);
+    const npc = soma(vs, (v) => v.valor), gas = soma(gs, (g) => g.valor), mkt = soma(cs, (x) => x.r.realizado);
+    const md = S.perfil?.meta_diaria || 0, dias = new Set(hs.map((h) => h.data)).size;
+    // saldo da meta que vem de antes do período, dentro do mesmo mês (igual às Metas)
+    const iniM = de.slice(0, 8) + '01', hAnt = md && de > iniM ? S.hunts.filter((h) => h.data >= iniM && h.data < de) : [];
+    const ant = hAnt.length ? soma(hAnt, (h) => h.profit) - md * new Set(hAnt.map((h) => h.data)).size : 0, saldo = lucro - md * dias + ant;
+    let html = `<p class="muted relat-sub">${de === ate ? `${diaSem(de)} ${fmtData(de)}` : `${fmtData(de)} a ${fmtData(ate)}`}</p><div class="relat-chips">` +
+      chip('Lucro das hunts', fmt(lucro), cls(lucro)) + chip('Loot', fmt(loot)) + chip('Supplies', sup ? '−' + fmt(sup) : '0', sup ? 'neg' : '') +
+      chip('Vendido ao NPC', fmt(npc), npc ? 'pos' : '') + (mkt ? chip('Market → NPC', fmt(mkt), cls(mkt)) : '') + (gas ? chip('Gastos extras', '−' + fmt(gas), 'neg') : '') +
+      chip('Hunts', `${fmt(hs.length)} <small>· ${dur(min)}</small>`) + chip('Lucro por hora', min ? fmtC(Math.round(lucro / (min / 60))) : '—') +
+      (md && (dias || Math.abs(ant) > 999) ? chip(`Meta (${fmtC(md)} × ${dias} dia${dias === 1 ? '' : 's'})${Math.abs(ant) > 999 ? ` ${ant > 0 ? '+' : '−'}${fmtC(Math.abs(ant))} de antes` : ''}`, (saldo >= 0 ? 'sobra ' : 'falta ') + fmtC(Math.abs(saldo)), saldo >= 0 ? 'pos' : 'neg') : '') + '</div>';
+    if (de !== ate) {
+      const ks = []; for (let k = ate; k >= de; k = (() => { const d = new Date(k + 'T12:00'); d.setDate(d.getDate() - 1); return d.toISOString().slice(0, 10); })()) ks.push(k);
+      const ls = ks.map((k) => { const h = hs.filter((x) => x.data === k), v = vs.filter((x) => diaLoc(x.criado_em) === k); if (!h.length && !v.length) return ''; const l = soma(h, (x) => x.profit);
+        return `<tr><td>${diaSem(k)} ${fmtData(k).slice(0, 5)}</td><td class="num">${h.length || '—'}</td><td class="num ${cls(l)}">${h.length ? fmt(l) : '—'}</td><td class="num">${md && h.length ? `<span class="${l >= md ? 'pos' : 'neg'}">${l >= md ? '+' : '−'}${fmtC(Math.abs(l - md))}</span>` : '—'}</td><td class="num">${v.length ? `<span class="pos">${fmt(soma(v, (x) => x.valor))}</span>` : '—'}</td></tr>`; }).filter(Boolean);
+      html += `<h4>Dia a dia</h4>` + tabela(['Dia', '#Hunts', '$Lucro', '$Meta do dia', '$Vendido NPC'], ls, 'Nenhum dia com movimento.');
+    }
+    html += `<h4>Hunts (${fmt(hs.length)})</h4>` + tabela(['Data', 'Local', '#Tempo', '$Loot', '$Supplies', '$Lucro', '$Por hora'], hs.slice(0, 200).map((h) =>
+      `<tr><td>${fmtData(h.data).slice(0, 5)}</td><td>${esc(h.local || '—')}</td><td class="num">${dur(h.duracao_min)}</td><td class="num">${fmt(h.loot || 0)}</td><td class="num neg">${h.gasto ? '−' + fmt(h.gasto) : '0'}</td><td class="num ${cls(h.profit)}"><b>${fmt(h.profit)}</b></td><td class="num">${h.duracao_min ? fmtC(Math.round(h.profit / (h.duracao_min / 60))) : '—'}</td></tr>`), 'Nenhuma hunt no período.');
+    html += `<h4>Vendas ao NPC (${fmt(vs.length)})</h4>` + tabela(['Quando', 'O que vendeu', '$Valor'], vs.slice(0, 200).map((v) =>
+      `<tr><td>${fmtData(diaLoc(v.criado_em)).slice(0, 5)} ${horaLoc(v.criado_em)}</td><td>${esc(v.descricao || '')}</td><td class="num pos">${fmt(v.valor)}</td></tr>`), 'Nenhuma venda ao NPC no período.');
+    if (gs.length) html += `<h4>Gastos extras</h4>` + tabela(['Data', 'Descrição', '$Valor'], gs.map((g) => `<tr><td>${fmtData(g.data).slice(0, 5)}</td><td>${esc(g.descricao || g.tipo || '')}</td><td class="num neg">−${fmt(g.valor)}</td></tr>`), '');
+    abrir(titulo, html);
+  }
+  function ritmo() {
+    const por = new Map();
+    for (const h of S.hunts) { const k = h.local || '—', o = por.get(k) || { n: 0, l: 0, m: 0, lm: 0, mx: null }; o.n++; o.l += h.profit; if (h.duracao_min > 0) { o.m += h.duracao_min; o.lm += h.profit; } if (!o.mx || h.profit > o.mx.profit) o.mx = h; por.set(k, o); }
+    const ls = [...por.entries()].sort((a, b) => (b[1].m ? b[1].lm / b[1].m : -1e15) - (a[1].m ? a[1].lm / a[1].m : -1e15));
+    const tm = S.hunts.reduce((t, h) => t + (h.duracao_min > 0 ? h.duracao_min : 0), 0), tl = S.hunts.reduce((t, h) => t + (h.duracao_min > 0 ? h.profit : 0), 0), tot = S.hunts.reduce((t, h) => t + h.profit, 0);
+    let html = `<div class="relat-chips">${chip('Lucro por hora (média)', tm ? fmtC(Math.round(tl / (tm / 60))) : '—')}${chip('Horas de hunt', dur(tm))}${chip('Hunts registradas', fmt(S.hunts.length))}${chip('Lucro desde o começo', fmt(tot), cls(tot))}</div>`;
+    html += `<h4>Por local de hunt</h4>` + tabela(['Local', '#Hunts', '#Horas', '$Lucro total', '$Média por hunt', '$Por hora', '$Melhor hunt'], ls.map(([k, o]) =>
+      `<tr><td>${esc(k)}</td><td class="num">${fmt(o.n)}</td><td class="num">${dur(o.m)}</td><td class="num ${cls(o.l)}">${fmt(o.l)}</td><td class="num">${fmtC(Math.round(o.l / o.n))}</td><td class="num"><b>${o.m ? fmtC(Math.round(o.lm / (o.m / 60))) : '—'}</b></td><td class="num">${fmtC(o.mx.profit)} <small class="muted">${fmtData(o.mx.data).slice(0, 5)}</small></td></tr>`), 'Nenhuma hunt registrada.');
+    abrir('Seu ritmo por local', html);
+  }
+  function semanaIni(h) { const d = new Date(h + 'T12:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
+  function abrirRelat(t) {
+    const h = hojeISO();
+    if (t === 'hoje') return periodo(h, h, 'Relatório de hoje');
+    if (t === 'semana') return periodo(semanaIni(h), h, 'Relatório da semana');
+    if (t === 'mes') return periodo(h.slice(0, 8) + '01', h, 'Relatório do mês');
+    if (t === 'ritmo') return ritmo();
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-relat]'); if (b && b.closest('#kpis')) abrirRelat(b.dataset.relat); });
+  document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('#kpis [data-relat]')) { e.preventDefault(); abrirRelat(e.target.dataset.relat); } });
 })();
