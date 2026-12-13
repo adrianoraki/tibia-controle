@@ -62,7 +62,7 @@
     const total = el.clientWidth || 1100, W = Math.max(320, Math.round((total >= 900 ? (total - 16) / 2 : total) - 36));
     const hoje = hojeISO(), iniMes = hoje.slice(0, 8) + '01';
     const pMes = S.hunts.filter((h) => h.data >= iniMes).reduce((a, h) => a + h.profit, 0);
-    let trade = 0; for (const c of S.compras) if ((c.created_at || '').slice(0, 10) >= iniMes) trade += calcCompra(c).realizado;
+    let trade = 0; for (const c of S.compras) if (diaTrade(c) >= iniMes) trade += calcCompra(c).realizado;
     const gastos = S.gastos.filter((g) => g.data >= iniMes).reduce((a, g) => a + g.valor, 0);
     const resultado = pMes + trade - gastos;
     // profit por hora de cada hunt (média), top 8
@@ -70,7 +70,7 @@
     for (const h of S.hunts) { if (!h.duracao_min) continue; const r = g.get(h.local) || { p: 0, m: 0, n: 0 }; r.p += h.profit; r.m += h.duracao_min; r.n++; g.set(h.local, r); }
     const porHora = [...g].map(([rot, r]) => ({ rot, val: Math.round(r.p / (r.m / 60)), extra: `${r.n} hunt(s)` })).sort((a, b) => b.val - a.val).slice(0, 8);
     // loot guardado por NPC
-    const npc = new Map(); const iniMesG = hojeISO().slice(0, 8) + '01'; for (const v of (S.vendasNpc || []).filter((x) => x.criado_em.slice(0, 10) >= iniMesG)) { const n = (String(v.descricao || '').match(/^\d+x .+? \((.+)\)$/) || [])[1] || 'Outros'; npc.set(n, (npc.get(n) || 0) + v.valor); }
+    const npc = new Map(); const iniMesG = hojeISO().slice(0, 8) + '01'; for (const v of (S.vendasNpc || []).filter((x) => diaDe(x.criado_em) >= iniMesG)) { const n = (String(v.descricao || '').match(/^\d+x .+? \((.+)\)$/) || [])[1] || 'Outros'; npc.set(n, (npc.get(n) || 0) + v.valor); }
     const loot = [...npc].map(([rot, val]) => ({ rot, val })).sort((a, b) => b.val - a.val);
 
     el.innerHTML =

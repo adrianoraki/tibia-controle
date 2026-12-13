@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.75.1",
+    "data": "2026-12-13T09:25:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Adiantado ou atrasado na meta + contas conferidas",
+    "texto": "Na faixa de metas do Profit agora aparece quantos % você está adiantado ou atrasado em relação ao esperado até hoje (meta diária × dias que já passaram), com uma marquinha na barra mostrando onde deveria estar. Também conferimos as contas da página inteira: as vendas ao NPC e o lucro do Market feitos de noite (depois das 21h) às vezes caíam no dia ou no mês seguinte em alguns quadros; agora todos usam o mesmo dia, pelo seu relógio, e o Market conta no dia em que você marcou a venda em todos os lugares."
+  },
+  {
     "versao": "1.75.0",
     "data": "2026-12-13T09:10:00-03:00",
     "tipo": "novo",

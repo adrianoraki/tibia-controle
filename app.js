@@ -43,6 +43,9 @@ const fmt = (n) => (n == null || isNaN(n) ? '—' : Math.round(n).toLocaleString
 const fmtC = (n) => { const a = Math.abs(n); if (a >= 1e6) return (n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + 'kk'; if (a >= 1e3) return (n / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'k'; return fmt(n); };
 const cls = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : '');
 const hojeISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+// dia (relógio do jogador) de um registro com data e hora; Market conta no dia em que marcou a venda
+const diaDe = (ts) => { const d = new Date(ts); if (!ts || isNaN(d)) return ''; d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const diaTrade = (c) => diaDe(c.vendido_em || c.created_at);
 const fmtData = (iso) => iso ? iso.split('-').reverse().join('/') : '';
 
 // Valores em gold do Tibia: 900,000 / 900.000 / 900k / 1.5kk / 1,5kk / 90cc (crystal) / 50pc (platinum) / 300gp
@@ -754,7 +757,7 @@ function renderPainel() {
   const lootNpc = vendidoNpc(iniMes);
   const gastosMes = S.gastos.filter((g) => g.data >= iniMes).reduce((a, g) => a + g.valor, 0);
   let tradeMes = 0, tradeTotal = 0;
-  for (const c of S.compras) { const r = calcCompra(c); tradeTotal += r.realizado; if ((c.created_at || '').slice(0, 10) >= iniMes) tradeMes += r.realizado; }
+  for (const c of S.compras) { const r = calcCompra(c); tradeTotal += r.realizado; if (diaTrade(c) >= iniMes) tradeMes += r.realizado; }
   const resultadoMes = pMes + tradeMes - gastosMes;
   // painel em 3 blocos, sem repetir número: o mês (com de onde veio), o ritmo e o histórico
   const hMes = S.hunts.filter((h) => h.data >= iniMes), diaHoje = +hoje.slice(8, 10);
@@ -773,11 +776,11 @@ function renderPainel() {
   const parte = (rot, v, c) => (v ? `<span class="pn-parte"><i class="${c}"></i>${rot} <b class="${cls(v)}">${v > 0 && c !== 'g' ? '+' : ''}${fmt(v)}</b></span>` : '');
   const linhas = (arr) => arr.filter(Boolean).map(([r, v]) => `<div class="pn-linha"><span>${r}</span><b>${v}</b></div>`).join('');
   // hoje: lucro das hunts e o que entrou no banco vendendo ao NPC (dia pelo relógio do jogador)
-  const diaLocal = (iso) => { const d = new Date(iso); if (isNaN(d)) return ''; d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const diaLocal = diaDe;
   const npcDesde = (de, ate = '9999') => (S.vendasNpc || []).filter((v) => { const k = diaLocal(v.criado_em); return k >= de && k <= ate; });
   const npcHoje = npcDesde(hoje), vNpcHoje = npcHoje.reduce((t, v) => t + v.valor, 0), vNpcSem = npcDesde(iniSemana).reduce((t, v) => t + v.valor, 0);
   const hHoje = S.hunts.filter((h) => h.data === hoje);
-  const tradeHoje = S.compras.reduce((t, c) => (diaLocal(c.created_at || '') === hoje ? t + calcCompra(c).realizado : t), 0);
+  const tradeHoje = S.compras.reduce((t, c) => (diaTrade(c) === hoje ? t + calcCompra(c).realizado : t), 0);
   const gastosHoje = S.gastos.filter((g) => g.data === hoje).reduce((a, g) => a + g.valor, 0);
   // esta semana (segunda a domingo): lucro das hunts e a meta com a sobra das semanas anteriores do mês
   const hSem = S.hunts.filter((h) => h.data >= iniSemana && h.data <= hoje), jogSem = new Set(hSem.map((h) => h.data)).size;
@@ -812,8 +815,11 @@ function renderPainel() {
       const dias = Math.max(1, hojeFeito ? resta : restaComHoje), porDia = falta / dias;
       const txt = !falta ? `<b class="pos">✅ batida!</b> sobrou ${fmtC(feito - alvo)}`
         : `faltam <b class="neg">${fmt(falta)}</b> · <span>${hojeFeito && !resta ? (rot.includes('semana') ? 'a semana termina hoje' : 'o mês termina hoje') : `${fmtC(Math.round(porDia))} por dia nos ${dias} dia${dias > 1 ? 's' : ''} que ${hojeFeito ? 'faltam depois de hoje' : 'restam (com hoje)'}`}</span>`;
-      return `<div class="pn-alvo"><div class="pn-alvo-topo"><span class="pn-alvo-rot">${rot}</span><span class="pn-alvo-num"><b class="${cls(feito)}">${fmtC(feito)}</b> de ${fmtC(alvo)} <small>${Math.floor(pct)}%</small></span></div>
-        <div class="barra"><div class="${!falta ? 'ok' : ''}" style="width:${pct}%"></div></div><div class="pn-alvo-txt">${txt}</div></div>`;
+      // ritmo: comparado com o esperado até hoje (meta diária × dias já passados, contando hoje)
+      const esperado = mt.dia * (diasPassados + 1), dif = esperado ? ((feito - esperado) / esperado) * 100 : 0;
+      const ritmoTxt = !falta ? '' : `<span class="pn-ritmo ${dif >= 0 ? 'pos' : 'neg'}" title="Esperado até hoje: ${fmt(esperado)} (${fmtC(mt.dia)} × ${diasPassados + 1} dia${diasPassados ? 's' : ''})">${dif >= 0 ? '▲' : '▼'} ${Math.abs(dif).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% ${dif >= 0 ? 'adiantado' : 'atrasado'}</span>`;
+      return `<div class="pn-alvo"><div class="pn-alvo-topo"><span class="pn-alvo-rot">${rot} ${ritmoTxt}</span><span class="pn-alvo-num"><b class="${cls(feito)}">${fmtC(feito)}</b> de ${fmtC(alvo)} <small>${Math.floor(pct)}%</small></span></div>
+        <div class="barra pn-alvo-barra"><div class="${!falta ? 'ok' : ''}" style="width:${pct}%"></div><i class="pn-alvo-marca" style="left:${alvo ? Math.min(100, (mt.dia * (diasPassados + 1) / alvo) * 100) : 0}%" title="onde deveria estar hoje"></i></div><div class="pn-alvo-txt">${txt}${falta ? ` · <span>esperado até hoje: ${fmtC(mt.dia * (diasPassados + 1))}</span>` : ''}</div></div>`;
     };
     return `<div class="pn-alvos">${item('🎯 Meta do mês', pMes, mt.mes, mt.diasMes, diaMes - 1)}${item('📅 Meta da semana', pSem, mt.semana, 7, diaSemIdx)}</div>`;
   })();
@@ -1009,7 +1015,7 @@ async function carregarVendasNpc() {
   const { data } = await sb.from('banco_movimentos').select('criado_em,descricao,valor').eq('origem', 'venda_npc').gte('criado_em', ini).order('criado_em', { ascending: false }).limit(5000);
   S.vendasNpc = data || []; renderNpcResumo(); renderPainel();
 }
-const vendidoNpc = (desde) => (S.vendasNpc || []).filter((v) => v.criado_em.slice(0, 10) >= desde).reduce((t, v) => t + v.valor, 0);
+const vendidoNpc = (desde) => (S.vendasNpc || []).filter((v) => diaDe(v.criado_em) >= desde).reduce((t, v) => t + v.valor, 0);
 const grupoNpc = (i) => (i.fonte === 'wiki' ? 'Outros NPCs' : i.npc);
 function renderNpc() {
   const npcs = ['Todos', ...new Set(S.itens.filter((i) => i.fonte !== 'wiki').map((i) => i.npc)), ...(S.itens.some((i) => i.fonte === 'wiki') ? ['Outros NPCs'] : [])];
@@ -1085,7 +1091,7 @@ function renderNpcResumo() {
   const hoje = hojeISO(), mes = hoje.slice(0, 8) + '01';
   $('#resumo-npc').innerHTML = kpi('Vendido ao NPC hoje', `<span class="pos">${fmt(vendidoNpc(hoje))}</span>`, 'ouro') +
     kpi('Vendido ao NPC no mês', `<span class="pos">${fmt(vendidoNpc(mes))}</span>`) +
-    kpi('Vendas no mês', String((S.vendasNpc || []).filter((v) => v.criado_em.slice(0, 10) >= mes).length)) +
+    kpi('Vendas no mês', String((S.vendasNpc || []).filter((v) => diaDe(v.criado_em) >= mes).length)) +
     kpi('Itens no catálogo', `${fmt(S.itens.length)}${S.catalogo && S.catalogo.itens_lidos < S.catalogo.itens_wiki ? `<small class="muted"> · ${Math.round((S.catalogo.itens_lidos / S.catalogo.itens_wiki) * 100)}% da TibiaWiki lido</small>` : ''}`);
 }
 
@@ -1435,7 +1441,7 @@ sb.auth.getSession().then(({ data }) => { if (!data.session) $('#tela-auth').cla
     const hs = S.hunts.filter((h) => h.data >= de && h.data <= ate).sort((a, b) => (a.data < b.data ? 1 : a.data > b.data ? -1 : b.id - a.id));
     const vs = (S.vendasNpc || []).filter((v) => { const k = diaLoc(v.criado_em); return k >= de && k <= ate; });
     const gs = S.gastos.filter((g) => g.data >= de && g.data <= ate);
-    const cs = S.compras.filter((c) => { const k = diaLoc(c.created_at || ''); return k >= de && k <= ate; }).map((c) => ({ c, r: calcCompra(c) })).filter((x) => x.r.realizado);
+    const cs = S.compras.filter((c) => { const k = diaTrade(c); return k >= de && k <= ate; }).map((c) => ({ c, r: calcCompra(c) })).filter((x) => x.r.realizado);
     const soma = (arr, f) => arr.reduce((t, x) => t + (f(x) || 0), 0);
     const lucro = soma(hs, (h) => h.profit), loot = soma(hs, (h) => h.loot), sup = soma(hs, (h) => h.gasto), min = soma(hs, (h) => h.duracao_min);
     const npc = soma(vs, (v) => v.valor), gas = soma(gs, (g) => g.valor), mkt = soma(cs, (x) => x.r.realizado);

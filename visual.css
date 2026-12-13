@@ -829,3 +829,8 @@ span.bn-foto{display:grid;place-items:center;font-size:22px}
 .pn-alvo .barra{height:9px}
 .pn-alvo-txt{font-size:12.5px;color:var(--muted)}.pn-alvo-txt b{font-size:13.5px}
 @media(max-width:760px){.pn-alvos{grid-template-columns:1fr}}
+.pn-ritmo{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
+.pn-ritmo.pos{background:rgba(34,197,94,.14)}.pn-ritmo.neg{background:rgba(239,68,68,.13)}
+.pn-alvo-barra{position:relative;overflow:visible}
+.pn-alvo-marca{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--txt);opacity:.55}
+.pn-alvo-barra{background:rgba(127,127,127,.16);border-radius:999px}

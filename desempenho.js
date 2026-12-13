@@ -16,7 +16,7 @@
     const m = new Map(), d = (k) => m.get(k) || m.set(k, { hunts: 0, nHunts: 0, minutos: 0, npc: 0, market: 0, gastos: 0, loot: 0, supplies: 0 }).get(k);
     for (const h of S.hunts || []) { const x = d(h.data); x.hunts += h.profit; x.loot += h.loot || 0; x.supplies += h.gasto || 0; x.nHunts++; x.minutos += h.duracao_min || 0; }
     for (const v of S.vendasNpc || []) d(diaLocal(v.criado_em)).npc += v.valor;
-    for (const c of S.compras || []) { const r = calcCompra(c); if (r.realizado) d((c.vendido_em ? diaLocal(c.vendido_em) : (c.created_at || '').slice(0, 10)) || hojeISO()).market += r.realizado; }
+    for (const c of S.compras || []) { const r = calcCompra(c); if (r.realizado) d(diaTrade(c) || hojeISO()).market += r.realizado; }
     for (const g of S.gastos || []) d(g.data).gastos += g.valor;
     for (const x of m.values()) x.resultado = x.hunts + x.market - x.gastos;
     return m;
