@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.72.2",
+    "data": "2026-12-13T08:25:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Por NPC mostra só o que você tem",
+    "texto": "No Inventário, ao escolher um NPC, a lista agora mostra só os itens que você tem e que ele compra. Os outros ficam escondidos; se quiser vê-los, use \"mostrar os que não tenho\" ao lado do nome do NPC (o site lembra a sua escolha)."
+  },
+  {
     "versao": "1.72.1",
     "data": "2026-12-13T08:20:00-03:00",
     "tipo": "melhoria",

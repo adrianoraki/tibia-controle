@@ -2,7 +2,7 @@
 // e pelas compras confirmadas no Market; sai sozinho quando você vende no NPC pelo site. O servidor faz as contas;
 // o navegador só lê e pede ajustes. Todo texto de fora passa por esc().
 (() => {
-  const I = { cidades: null, lista: null, mov: null, busca: '', ordem: 'valor', marc: new Set(), qv: new Map(), cat: '', npc: '', tipos: new Map() };
+  const I = { zeros: (() => { try { return localStorage.getItem('tc_inv_zeros') === '1'; } catch { return false; } })(), nZeros: 0, cidades: null, lista: null, mov: null, busca: '', ordem: 'valor', marc: new Set(), qv: new Map(), cat: '', npc: '', tipos: new Map() };
   const ORIGEM = { hunt: ['⚔️', 'Hunt'], market: ['🛒', 'Market'], npc: ['💰', 'Venda no NPC'], ajuste: ['✎', 'Ajuste'] };
 
   async function carregar() {
@@ -92,7 +92,7 @@
     return `<div class="inv-linha-filtros"><div class="inv-mostrar"><label>👁️ Mostrar<select data-inv="cat" aria-label="Mostrar por tipo"><option value="">Tudo (${fmt(linhas.length)})</option>${
       CATS.map(([g, l]) => { const o = l.map(([k, t]) => opc(k, t)).join(''); return o ? `<optgroup label="${g}">${o}</optgroup>` : ''; }).join('')}${opc('outros', 'Outros')}</select></label></div>
       <div class="inv-npcsel"><label>🧑 Por NPC<select data-inv="npc"><option value="">Todos os NPCs</option>${lista.map(([n, x]) => `<option value="${esc(n)}" ${I.npc === n ? 'selected' : ''}>${esc(n)} · ${fmt(x.n)} ite${x.n > 1 ? 'ns' : 'm'}${x.t > 1 ? ` (${fmt(x.t)} tipos)` : ''} · ${fmtC(x.v)}</option>`).join('')}</select></label>
-      ${I.npc ? `<span class="muted">Tudo o que <b>${esc(I.npc)}</b> compra: primeiro os que você tem, depois os com 0.</span> <button type="button" class="link" data-inv-npc-mapa>📍 ver no mapa</button>` : semTipo ? '<span class="muted">As categorias estão chegando da TibiaWiki (alguns minutos).</span>' : ''}</div></div>`;
+      ${I.npc ? `<span class="muted">${I.zeros ? `Tudo o que <b>${esc(I.npc)}</b> compra: primeiro os que você tem, depois os com 0.` : `Só os itens que você tem e <b>${esc(I.npc)}</b> compra.`}</span>${I.nZeros ? ` <button type="button" class="link" data-inv-zeros>${I.zeros ? 'esconder os que não tenho' : `mostrar os que não tenho (${fmt(I.nZeros)})`}</button> ·` : ''} <button type="button" class="link" data-inv-npc-mapa>📍 ver no mapa</button>` : semTipo ? '<span class="muted">As categorias estão chegando da TibiaWiki (alguns minutos).</span>' : ''}</div></div>`;
   }
   function render() {
     const el = $('#inventario-app'); if (!el || !I.lista) return;
@@ -111,7 +111,8 @@
       for (const nome of itensDoNpc(I.npc)) if (!tem.has(nome.toLowerCase())) { tem.add(nome.toLowerCase()); const p = melhorPreco(nome), m = pm.get(nome.toLowerCase()) || null;
         faltam.push({ item: nome, qtd: 0, preco_market: null, so_market: false, zero: true, npc: p, valor: 0, mkt: m, manual: false, valorMkt: 0, un: Math.max(m || 0, p?.preco || 0) }); }
       if (!faltam.length && !linhas.some((i) => !i.so_market && compradores(i.item).has(I.npc))) I.npc = '';
-      linhas.push(...faltam);
+      I.nZeros = faltam.length;
+      if (I.zeros) linhas.push(...faltam);
       const semTipo = faltam.map((f) => f.item).filter((n) => !I.tipos.has(n.toLowerCase()) && !I.tiposPedidos?.has(n.toLowerCase())).slice(0, 3000);
       if (semTipo.length) { I.tiposPedidos ||= new Set(); semTipo.forEach((n) => I.tiposPedidos.add(n.toLowerCase()));
         sb.rpc('tipos_dos_itens', { p_nomes: semTipo }).then(({ data }) => { if (data?.length) { for (const x of data) I.tipos.set(x.nome, x.tipo); render(); } }); }
@@ -201,6 +202,7 @@
       if (!(l && window.miniMapa?.modal(lugares, I.npc))) toast('Não achamos a posição desse NPC no mapa.');
       return;
     }
+    if (e.target.closest('[data-inv-zeros]')) { I.zeros = !I.zeros; try { localStorage.setItem('tc_inv_zeros', I.zeros ? '1' : '0'); } catch { /* ok */ } render(); return; }
     if (e.target.closest('[data-inv-mov-mais]')) { I.movTodos = !I.movTodos; render(); return; }
     if (e.target.closest('[data-inv-desmarcar]')) { I.marc.clear(); I.qv.clear(); render(); return; }
     const vm = e.target.closest('[data-inv-vender-marc]');
