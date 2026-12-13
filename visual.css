@@ -784,3 +784,4 @@ span.bn-foto{display:grid;place-items:center;font-size:22px}
 .mm-modal-pe{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 @media(max-width:600px){.mm-modal{padding:8px}.mm-modal .mm-modal-caixa{padding:12px}.mm-modal .bn-vista{height:46vh}}
 .mm-modal-pe .btn{min-height:36px;padding:7px 16px;font-size:13px}
+.pn-hoje{border-top:3px solid var(--verde)}.pn-obs{font-size:11px;line-height:1.3;margin-top:2px}

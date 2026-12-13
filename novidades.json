@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.73.0",
+    "data": "2026-12-13T08:45:00-03:00",
+    "tipo": "novo",
+    "titulo": "Cartão \"Hoje\" no Profit",
+    "texto": "A aba Profit do Painel ganhou o cartão \"Hoje\": lucro das hunts do dia, quantas hunts e quanto de loot, quanto você vendeu ao NPC hoje (e em quantas vendas), além do lucro Market → NPC e dos gastos extras do dia, quando houver. As vendas ao NPC também aparecem na semana e no mês. O \"Desde o começo\" foi para dentro do \"Seu ritmo\", para caber tudo em uma linha."
+  },
+  {
     "versao": "1.72.2",
     "data": "2026-12-13T08:25:00-03:00",
     "tipo": "melhoria",

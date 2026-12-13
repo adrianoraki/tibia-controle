@@ -772,6 +772,13 @@ function renderPainel() {
     return `<svg class="pn-spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Lucro acumulado no mês"><polygon points="0,${Y(mn)} ${pts} ${W},${Y(mn)}" fill="${corTema('--ouro')}" opacity=".14"/><polyline points="${pts}" fill="none" stroke="${corTema('--ouro')}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; })();
   const parte = (rot, v, c) => (v ? `<span class="pn-parte"><i class="${c}"></i>${rot} <b class="${cls(v)}">${v > 0 && c !== 'g' ? '+' : ''}${fmt(v)}</b></span>` : '');
   const linhas = (arr) => arr.filter(Boolean).map(([r, v]) => `<div class="pn-linha"><span>${r}</span><b>${v}</b></div>`).join('');
+  // hoje: lucro das hunts e o que entrou no banco vendendo ao NPC (dia pelo relógio do jogador)
+  const diaLocal = (iso) => { const d = new Date(iso); if (isNaN(d)) return ''; d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const npcDesde = (de, ate = '9999') => (S.vendasNpc || []).filter((v) => { const k = diaLocal(v.criado_em); return k >= de && k <= ate; });
+  const npcHoje = npcDesde(hoje), vNpcHoje = npcHoje.reduce((t, v) => t + v.valor, 0), vNpcSem = npcDesde(iniSemana).reduce((t, v) => t + v.valor, 0);
+  const hHoje = S.hunts.filter((h) => h.data === hoje);
+  const tradeHoje = S.compras.reduce((t, c) => (diaLocal(c.created_at || '') === hoje ? t + calcCompra(c).realizado : t), 0);
+  const gastosHoje = S.gastos.filter((g) => g.data === hoje).reduce((a, g) => a + g.valor, 0);
   // esta semana (segunda a domingo): lucro das hunts e a meta com a sobra das semanas anteriores do mês
   const hSem = S.hunts.filter((h) => h.data >= iniSemana && h.data <= hoje), jogSem = new Set(hSem.map((h) => h.data)).size;
   const blocoSemana = (() => {
@@ -785,22 +792,27 @@ function renderPainel() {
     }
     return `<div class="pn-bloco pn-sem"><div class="pn-tit">Esta semana</div>
       <div class="pn-num ${cls(pSem)}">${fmt(pSem)}<small> gp</small></div><div class="pn-sub">lucro das hunts desde segunda, ${iniSemana.slice(8, 10)}/${iniSemana.slice(5, 7)}</div>
-      ${metaHTML}${linhas([['Hunts na semana', fmt(hSem.length)], hSem.length && ['Média por hunt', `<span class="${cls(pSem)}">${fmtC(Math.round(pSem / hSem.length))}</span>`]])}</div>`;
+      ${metaHTML}${linhas([['Hunts na semana', fmt(hSem.length)], vNpcSem && ['Vendido ao NPC na semana', `<span class="pos">${fmt(vNpcSem)}</span>`], hSem.length && ['Média por hunt', `<span class="${cls(pSem)}">${fmtC(Math.round(pSem / hSem.length))}</span>`]])}</div>`;
   })();
-  $('#kpis').innerHTML = blocoSemana + `<div class="pn-bloco pn-mes"><div class="pn-tit">Este mês</div>
+  const blocoHoje = `<div class="pn-bloco pn-hoje"><div class="pn-tit">Hoje</div>
+      <div class="pn-num ${cls(pHoje)}">${fmt(pHoje)}<small> gp</small></div><div class="pn-sub">lucro das hunts hoje</div>
+      ${linhas([['Hunts hoje', hHoje.length ? `${fmt(hHoje.length)} <small class="muted">· ${fmtC(hHoje.reduce((t, h) => t + (h.loot || 0), 0))} de loot</small>` : '0'],
+        ['Vendido ao NPC hoje', vNpcHoje ? `<span class="pos">${fmt(vNpcHoje)}</span> <small class="muted">· ${fmt(npcHoje.length)} venda${npcHoje.length === 1 ? '' : 's'}</small>` : '<span class="muted">—</span>'],
+        tradeHoje && ['Lucro Market → NPC hoje', `<span class="${cls(tradeHoje)}">${fmt(tradeHoje)}</span>`],
+        gastosHoje && ['Gastos extras hoje', `<span class="neg">−${fmt(gastosHoje)}</span>`]])}
+      ${vNpcHoje ? '<small class="muted pn-obs">A venda ao NPC é o loot virando gold no banco: não soma de novo no lucro.</small>' : ''}</div>`;
+  $('#kpis').innerHTML = blocoHoje + blocoSemana + `<div class="pn-bloco pn-mes"><div class="pn-tit">Este mês</div>
       <div class="pn-num ${cls(resultadoMes)}">${fmt(resultadoMes)}<small> gp</small></div>
       <div class="pn-sub">${varMes == null ? 'resultado do mês' : `<span class="${varMes >= 0 ? 'pos' : 'neg'}">${varMes >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(varMes))}%</span> vs. o mesmo período do mês passado`}</div>
       ${tradeMes || gastosMes ? `<div class="pn-partes">${parte('Hunts', pMes, 'h')}${parte('Market → NPC', tradeMes, 'm')}${gastosMes ? parte('Gastos', -gastosMes, 'g') : ''}</div>` : ''}
       ${(() => { const md0 = p.meta_diaria || 0; if (!md0) return ''; const jog = new Set(hMes.map((h) => h.data)).size, alvo = md0 * jog, d = pMes - alvo; if (!jog) return '';
         return `<div class="pn-meta"><span>Meta do mês (${fmtC(md0)} × ${jog} dia${jog === 1 ? '' : 's'} com hunt)</span><b class="${d >= -999 ? 'pos' : 'neg'}">${Math.abs(d) < 1000 ? 'em dia' : d > 0 ? `sobra ${fmtC(d)}` : `falta ${fmtC(-d)}`}</b><div class="barra"><div class="${d >= -999 ? 'ok' : ''}" style="width:${Math.min(100, Math.max(0, (pMes / alvo) * 100))}%"></div></div></div>`; })()}
+      ${linhas([lootNpc && ['Vendido ao NPC no mês', `<span class="pos">${fmt(lootNpc)}</span>`]])}
 </div>
     <div class="pn-bloco"><div class="pn-tit">Seu ritmo</div>
       <div class="pn-num">${porHora == null ? '—' : fmtC(Math.round(porHora))}<small> /hora</small></div><div class="pn-sub">lucro médio por hora de hunt</div>
       ${custoRealHTML(porHora, gastosMes, hMes)}
-      ${linhas([hMes.length && ['Média por hunt no mês', `<span class="${cls(pMes)}">${fmtC(Math.round(pMes / hMes.length))}</span>`], ['Hunts no mês', fmt(hMes.length)], melhor && ['Melhor hunt do mês', `${esc(melhor.local)} · <span class="${cls(melhor.profit)}">${fmtC(melhor.profit)}</span>`]])}</div>
-    <div class="pn-bloco"><div class="pn-tit">Desde o começo</div>
-      <div class="pn-num ${cls(total)}">${fmtC(total)}</div><div class="pn-sub">profit total das hunts</div>
-      ${linhas([['Hunts registradas', fmt(S.hunts.length)], lootNpc && ['Vendido ao NPC no mês', `<span class="pos">${fmt(lootNpc)}</span>`], tradeTotal && ['Lucro Market → NPC', `<span class="${cls(tradeTotal)}">${fmtC(tradeTotal)}</span>`]])}</div>`;
+      ${linhas([hMes.length && ['Média por hunt no mês', `<span class="${cls(pMes)}">${fmtC(Math.round(pMes / hMes.length))}</span>`], ['Hunts no mês', fmt(hMes.length)], melhor && ['Melhor hunt do mês', `${esc(melhor.local)} · <span class="${cls(melhor.profit)}">${fmtC(melhor.profit)}</span>`], ['Profit desde o começo', `<span class="${cls(total)}">${fmtC(total)}</span> <small class="muted">${fmt(S.hunts.length)} hunts</small>`], tradeTotal && ['Lucro Market → NPC (total)', `<span class="${cls(tradeTotal)}">${fmtC(tradeTotal)}</span>`]])}</div>`;
   const meta = (rot, atual, alvo) => {
     const pct = alvo > 0 ? Math.min(100, Math.max(0, (atual / alvo) * 100)) : 0;
     const txt = !alvo ? 'defina a meta' : atual >= alvo ? '✅ batida!' : `faltam ${fmt(alvo - atual)}`;
