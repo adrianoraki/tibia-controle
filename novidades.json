@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.72.1",
+    "data": "2026-12-13T08:20:00-03:00",
+    "tipo": "melhoria",
+    "titulo": "Mapa do NPC abre na mesma tela",
+    "texto": "No Inventário, com um NPC escolhido, o \"ver no mapa\" agora abre uma janela por cima da página com o mapa já no NPC: dá para dar zoom, arrastar, subir e descer andar e, se ele estiver em mais de uma cidade, trocar de cidade. Para fechar, use o X, o Esc ou clique fora. O Mapa grande continua num botão da janela."
+  },
+  {
     "versao": "1.72.0",
     "data": "2026-12-12T19:30:00-03:00",
     "tipo": "novo",

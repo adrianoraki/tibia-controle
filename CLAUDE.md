@@ -43,7 +43,7 @@ O site lê a versão atual da primeira entrada de `novidades.json` (rodapé e ca
 - Todas as metas usam a mesma regra: meta diária × dias com hunt (Metas, Este mês, Desempenho e gráfico acumulado).
 - Semana herda o saldo das semanas anteriores do mesmo mês (app.js iniSem nas Metas; desempenho.js herdado(de0) na tabela semana a semana, crédito/dívida "ant" = "Semanas anteriores"). Zera na virada do mês.
 
-- NPCs (npcs.js): detalhe do NPC mostra o mapa na hora (minimapa.js window.miniMapa.html/ajustar, também serve para outras páginas); tabela npcs (posições TibiaWiki), compra = npc_itens (npc + npcs), vende = itens_info.compra_de via npc_vende(npc); mapa: window.abrirMapaNpc({nome,x,y,z}) em mapa.js. Inventário por categoria (itens_info.tipo = primarytype, via tipos_dos_itens) e por NPC (window.inventarioPorNpc). itens_info é preenchida pelo importar-itens (v12).
+- NPCs (npcs.js): detalhe do NPC mostra o mapa na hora (minimapa.js window.miniMapa.html/ajustar/modal(lugares, título) — modal = janela por cima da página, usada no "ver no mapa" do Inventário); tabela npcs (posições TibiaWiki), compra = npc_itens (npc + npcs), vende = itens_info.compra_de via npc_vende(npc); mapa: window.abrirMapaNpc({nome,x,y,z}) em mapa.js. Inventário por categoria (itens_info.tipo = primarytype, via tipos_dos_itens) e por NPC (window.inventarioPorNpc). itens_info é preenchida pelo importar-itens (v12).
 
 ## Stack
 HTML/CSS/JS puro (sem build) · Supabase (projeto shqwskfijvfndaocaqdv) · Vercel (projeto tibia-controle, publica a partir do GitHub `main`).

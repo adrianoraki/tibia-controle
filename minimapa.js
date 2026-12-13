@@ -57,5 +57,38 @@
   document.addEventListener('pointermove', (e) => { if (!arr) return; arr.v.dataset.ox = arr.ox + e.clientX - arr.x; arr.v.dataset.oy = arr.oy + e.clientY - arr.y; posicionar(arr.v); });
   document.addEventListener('pointerup', () => { if (!arr) return; arr.v.classList.remove('arrastando'); arr = null; });
   addEventListener('resize', () => ajustar());
-  window.miniMapa = { html, ajustar };
+  // janela por cima da página com o mapa do NPC (sem sair da tela). lugares: [{ nome, cidade, funcao, x, y, z }]
+  let modalEl = null, modalLug = [];
+  function fecharModal() { if (!modalEl) return; modalEl.remove(); modalEl = null; document.removeEventListener('keydown', escModal, true); }
+  function escModal(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharModal(); } }
+  function desenharModal(i) {
+    const l = modalLug[i], corpo = modalEl.querySelector('.mm-modal-corpo');
+    corpo.innerHTML = html({ nome: l.nome, sub: [l.cidade, l.funcao].filter(Boolean).join(' · '), x: l.x, y: l.y, z: l.z });
+    modalEl.querySelectorAll('[data-mm-lugar]').forEach((b) => b.classList.toggle('ativo', +b.dataset.mmLugar === i));
+    ajustar(modalEl);
+  }
+  function modal(lugares, titulo) {
+    modalLug = (lugares || []).filter((l) => ok(+l.x, +l.y, +l.z));
+    if (!modalLug.length) return false;
+    fecharModal();
+    modalEl = document.createElement('div');
+    modalEl.className = 'dlg mm-modal'; modalEl.setAttribute('role', 'dialog'); modalEl.setAttribute('aria-modal', 'true');
+    modalEl.innerHTML = `<div class="dlg-caixa mm-modal-caixa"><div class="mm-modal-topo"><h3>📍 ${esc(titulo || modalLug[0].nome)}</h3>
+        <button type="button" class="mm-modal-x" data-mm-fechar aria-label="Fechar">✕</button></div>
+      ${modalLug.length > 1 ? `<div class="mm-modal-lugares">${modalLug.map((l, i) => `<button type="button" class="chip" data-mm-lugar="${i}">${esc(l.cidade || `lugar ${i + 1}`)}</button>`).join('')}</div>` : ''}
+      <div class="mm-modal-corpo"></div>
+      <div class="mm-modal-pe"><button type="button" class="btn sec mini-btn" data-mm-grande>Abrir no Mapa grande ↗</button><button type="button" class="btn mini-btn" data-mm-fechar>Fechar</button></div></div>`;
+    document.body.appendChild(modalEl);
+    modalEl.addEventListener('mousedown', (e) => { if (e.target === modalEl) fecharModal(); });
+    modalEl.addEventListener('click', (e) => {
+      if (e.target.closest('[data-mm-fechar]')) return fecharModal();
+      const b = e.target.closest('[data-mm-lugar]'); if (b) return desenharModal(+b.dataset.mmLugar);
+      if (e.target.closest('[data-mm-grande]')) { const at = modalLug[+(modalEl.querySelector('[data-mm-lugar].ativo')?.dataset.mmLugar || 0)]; fecharModal(); window.abrirMapaNpc?.(at); }
+    });
+    document.addEventListener('keydown', escModal, true);
+    desenharModal(0);
+    modalEl.querySelector('.mm-modal-x').focus();
+    return true;
+  }
+  window.miniMapa = { html, ajustar, modal };
 })();

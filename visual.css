@@ -774,3 +774,13 @@ span.bn-foto{display:grid;place-items:center;font-size:22px}
 .pn-meta{font-size:12px;margin:2px 0}.pn-meta .barra{height:6px}
 .pn-real small{font-size:11px}
 .pn-sem{border-top:3px solid var(--azul)}
+/* janela do mapa do NPC (minimapa.js miniMapa.modal) */
+.mm-modal .mm-modal-caixa{width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;text-align:left;padding:16px 18px 14px}
+.mm-modal-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mm-modal-topo h3{margin:0;font-size:17px}
+.mm-modal-x{background:none;border:1px solid var(--borda);color:inherit;border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:15px}
+.mm-modal-lugares{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.mm-modal .bn-vista{height:min(52vh,440px)}
+.mm-modal-pe{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+@media(max-width:600px){.mm-modal{padding:8px}.mm-modal .mm-modal-caixa{padding:12px}.mm-modal .bn-vista{height:46vh}}
+.mm-modal-pe .btn{min-height:36px;padding:7px 16px;font-size:13px}

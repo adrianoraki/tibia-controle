@@ -197,7 +197,8 @@
       const { data } = await sb.from('npcs').select('nome,cidade,funcao,x,y,z').eq('nome', I.npc).limit(20);
       const ls = typeof soRashidHoje === 'function' ? soRashidHoje(data || []) : data || [];
       const l = ls.filter((x) => x.x && x.y).sort((a, b) => ((CID_PRIO.indexOf(a.cidade) + 1 || 9) - (CID_PRIO.indexOf(b.cidade) + 1 || 9)))[0];
-      if (l && window.abrirMapaNpc) window.abrirMapaNpc(l); else toast('Não achamos a posição desse NPC no mapa.');
+      const lugares = ls.filter((x) => x.x && x.y).sort((a, b) => ((CID_PRIO.indexOf(a.cidade) + 1 || 9) - (CID_PRIO.indexOf(b.cidade) + 1 || 9)));
+      if (!(l && window.miniMapa?.modal(lugares, I.npc))) toast('Não achamos a posição desse NPC no mapa.');
       return;
     }
     if (e.target.closest('[data-inv-mov-mais]')) { I.movTodos = !I.movTodos; render(); return; }
