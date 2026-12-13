@@ -819,3 +819,13 @@ span.bn-foto{display:grid;place-items:center;font-size:22px}
 .relat .relat-caixa,.mm-modal .mm-modal-caixa{background:var(--card)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .relat-topo{background:var(--card)}
 .relat-chip{background:rgba(127,127,127,.08);border-color:var(--linha)}
+/* faixa de metas cheias no topo do Profit */
+.pn-alvos{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px;border-radius:14px;background:var(--card);border:1px solid var(--borda);box-shadow:var(--sombra)}
+.pn-alvos.vazio{display:block;font-size:13.5px}
+.pn-alvo{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pn-alvo-topo{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pn-alvo-rot{font-weight:800;font-size:14px}
+.pn-alvo-num{font-size:14px;font-variant-numeric:tabular-nums}.pn-alvo-num b{font-size:18px}.pn-alvo-num small{color:var(--muted);font-weight:700;margin-left:4px}
+.pn-alvo .barra{height:9px}
+.pn-alvo-txt{font-size:12.5px;color:var(--muted)}.pn-alvo-txt b{font-size:13.5px}
+@media(max-width:760px){.pn-alvos{grid-template-columns:1fr}}

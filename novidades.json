@@ -1,5 +1,12 @@
 [
   {
+    "versao": "1.75.0",
+    "data": "2026-12-13T09:10:00-03:00",
+    "tipo": "novo",
+    "titulo": "Quanto falta para a meta do mês e da semana",
+    "texto": "No topo da aba Profit do Painel agora aparece, bem à vista, a meta cheia do mês (meta diária × todos os dias do mês) e da semana (× 7): quanto você já fez, a porcentagem, quanto falta e quanto precisa fazer por dia nos dias que restam. Quando bater, mostra ✅ e quanto sobrou."
+  },
+  {
     "versao": "1.74.0",
     "data": "2026-12-13T09:00:00-03:00",
     "tipo": "novo",

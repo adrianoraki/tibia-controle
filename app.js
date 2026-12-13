@@ -801,7 +801,23 @@ function renderPainel() {
         tradeHoje && ['Lucro Market → NPC hoje', `<span class="${cls(tradeHoje)}">${fmt(tradeHoje)}</span>`],
         gastosHoje && ['Gastos extras hoje', `<span class="neg">−${fmt(gastosHoje)}</span>`]])}
       ${vNpcHoje ? '<small class="muted pn-obs">A venda ao NPC é o loot virando gold no banco: não soma de novo no lucro.</small>' : ''}</div>`;
-  $('#kpis').innerHTML = blocoHoje + blocoSemana + `<div class="pn-bloco pn-mes pn-clica" data-relat="mes" role="button" tabindex="0" title="Ver relatório do mês"><div class="pn-tit">Este mês <span class="pn-ver">ver detalhes ›</span></div>
+  // faixa no topo: quanto falta para a meta CHEIA da semana e do mês (meta diária × todos os dias) e quanto precisa por dia
+  const alvos = (() => {
+    const mt = metasDe(p); if (!mt.dia) return `<div class="pn-alvos vazio"><span>🎯 Defina a sua meta diária nas <b>Metas</b> para ver quanto falta na semana e no mês.</span></div>`;
+    const diaSemIdx = (new Date(hoje + 'T12:00').getDay() + 6) % 7, diaMes = +hoje.slice(8, 10);
+    const hojeFeito = pHoje > 0;
+    const item = (rot, feito, alvo, diasTot, diasPassados) => {
+      const falta = Math.max(0, alvo - feito), pct = alvo ? Math.min(100, Math.max(0, (feito / alvo) * 100)) : 0;
+      const resta = diasTot - diasPassados - (hojeFeito ? 1 : 0), restaComHoje = diasTot - diasPassados;
+      const dias = Math.max(1, hojeFeito ? resta : restaComHoje), porDia = falta / dias;
+      const txt = !falta ? `<b class="pos">✅ batida!</b> sobrou ${fmtC(feito - alvo)}`
+        : `faltam <b class="neg">${fmt(falta)}</b> · <span>${hojeFeito && !resta ? (rot.includes('semana') ? 'a semana termina hoje' : 'o mês termina hoje') : `${fmtC(Math.round(porDia))} por dia nos ${dias} dia${dias > 1 ? 's' : ''} que ${hojeFeito ? 'faltam depois de hoje' : 'restam (com hoje)'}`}</span>`;
+      return `<div class="pn-alvo"><div class="pn-alvo-topo"><span class="pn-alvo-rot">${rot}</span><span class="pn-alvo-num"><b class="${cls(feito)}">${fmtC(feito)}</b> de ${fmtC(alvo)} <small>${Math.floor(pct)}%</small></span></div>
+        <div class="barra"><div class="${!falta ? 'ok' : ''}" style="width:${pct}%"></div></div><div class="pn-alvo-txt">${txt}</div></div>`;
+    };
+    return `<div class="pn-alvos">${item('🎯 Meta do mês', pMes, mt.mes, mt.diasMes, diaMes - 1)}${item('📅 Meta da semana', pSem, mt.semana, 7, diaSemIdx)}</div>`;
+  })();
+  $('#kpis').innerHTML = alvos + blocoHoje + blocoSemana + `<div class="pn-bloco pn-mes pn-clica" data-relat="mes" role="button" tabindex="0" title="Ver relatório do mês"><div class="pn-tit">Este mês <span class="pn-ver">ver detalhes ›</span></div>
       <div class="pn-num ${cls(resultadoMes)}">${fmt(resultadoMes)}<small> gp</small></div>
       <div class="pn-sub">${varMes == null ? 'resultado do mês' : `<span class="${varMes >= 0 ? 'pos' : 'neg'}">${varMes >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(varMes))}%</span> vs. o mesmo período do mês passado`}</div>
       ${tradeMes || gastosMes ? `<div class="pn-partes">${parte('Hunts', pMes, 'h')}${parte('Market → NPC', tradeMes, 'm')}${gastosMes ? parte('Gastos', -gastosMes, 'g') : ''}</div>` : ''}
